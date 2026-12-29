@@ -7,6 +7,7 @@ public final class SharedDefaults {
     private static let settingsKey = "reelsban_settings_v1"
     private static let statsKey = "reelsban_stats_v1"
     private static let lastBlockKeyPrefix = "reelsban_last_block_"
+    private static let lastExtensionHeartbeatKey = "reelsban_safari_ext_heartbeat_v1"
 
     private let defaults: UserDefaults
     private let encoder = JSONEncoder()
@@ -99,5 +100,20 @@ public final class SharedDefaults {
         for platform in BlockedPlatform.allCases {
             defaults.removeObject(forKey: "\(Self.lastBlockKeyPrefix)\(platform.rawValue)")
         }
+    }
+
+    public func recordExtensionHeartbeat(nowMillis: Int64 = Int64(Date().timeIntervalSince1970 * 1000)) {
+        defaults.set(nowMillis, forKey: Self.lastExtensionHeartbeatKey)
+    }
+
+    public func lastExtensionHeartbeatMillis() -> Int64? {
+        if let value = defaults.object(forKey: Self.lastExtensionHeartbeatKey) as? Int64, value > 0 {
+            return value
+        }
+        if let number = defaults.object(forKey: Self.lastExtensionHeartbeatKey) as? NSNumber {
+            let value = number.int64Value
+            return value > 0 ? value : nil
+        }
+        return nil
     }
 }

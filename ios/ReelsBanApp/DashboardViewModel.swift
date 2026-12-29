@@ -1,5 +1,4 @@
 import Foundation
-import SafariServices
 import UIKit
 
 #if canImport(FamilyControls) && canImport(ManagedSettings)
@@ -51,18 +50,12 @@ public final class DashboardViewModel: ObservableObject {
     }
 
     public func refreshSafariExtensionStatus() {
-        SFSafariExtensionManager.getStateOfSafariExtension(withIdentifier: Self.safariExtensionBundleId) { [weak self] state, error in
-            Task { @MainActor in
-                guard let self else { return }
-                if let error {
-                    self.isSafariExtensionEnabled = false
-                    self.safariExtensionStatusMessage = "설정 필요 (\(error.localizedDescription))"
-                    return
-                }
-                let enabled = state?.isEnabled ?? false
-                self.isSafariExtensionEnabled = enabled
-                self.safariExtensionStatusMessage = enabled ? "활성화됨" : "Safari 확장 꺼짐"
-            }
+        if sharedDefaults.lastExtensionHeartbeatMillis() != nil {
+            isSafariExtensionEnabled = true
+            safariExtensionStatusMessage = "Safari 확장 연동 확인됨"
+        } else {
+            isSafariExtensionEnabled = false
+            safariExtensionStatusMessage = "설정 → 앱 → Safari → 확장 프로그램에서 켜주세요"
         }
     }
 

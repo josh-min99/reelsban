@@ -96,5 +96,9 @@ final class ReelsBanCoreTests: XCTestCase {
 
         store.resetStats()
         XCTAssertEqual(store.loadStatsState().totalYouTubeCount, 0)
+
+        XCTAssertNil(store.lastExtensionHeartbeatMillis())
+        store.recordExtensionHeartbeat(nowMillis: 50_000)
+        XCTAssertEqual(store.lastExtensionHeartbeatMillis(), 50_000)
     }
 }

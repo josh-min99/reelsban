@@ -28,6 +28,7 @@ public final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandli
     }
 
     private func handleMessage(action: String, payload: [String: Any]) -> [String: Any] {
+        sharedDefaults.recordExtensionHeartbeat()
         switch action {
         case "GET_STATE":
             return buildStateResponse()

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="popup.css" />
+  <title>릴스금지 Safari</title>
+</head>
+<body>
+  <main class="panel">
+    <header class="header">
+      <div class="title-group">
+        <h1>릴스금지</h1>
+        <span id="status-badge" class="badge">보호 중</span>
+      </div>
+      <label class="switch">
+        <input id="toggle-master" type="checkbox" checked />
+        <span class="slider"></span>
+      </label>
+    </header>
+
+    <section class="stats-card">
+      <div class="stats-label">오늘의 방어</div>
+      <div id="today-total" class="stats-value">0회</div>
+      <div class="pill-row">
+        <span class="pill yt">쇼츠 <strong id="yt-count">0</strong></span>
+        <span class="pill ig">릴스 <strong id="ig-count">0</strong></span>
+      </div>
+    </section>
+
+    <section class="toggles">
+      <label class="toggle-row">
+        <span>YouTube 쇼츠 차단</span>
+        <input id="toggle-yt" type="checkbox" checked />
+      </label>
+      <label class="toggle-row">
+        <span>Instagram 릴스 차단</span>
+        <input id="toggle-ig" type="checkbox" checked />
+      </label>
+      <label class="toggle-row">
+        <span>피드·하단 탭 UI 숨김</span>
+        <input id="toggle-ui" type="checkbox" checked />
+      </label>
+    </section>
+
+    <button id="btn-reset" class="btn-reset" type="button">통계 초기화</button>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>

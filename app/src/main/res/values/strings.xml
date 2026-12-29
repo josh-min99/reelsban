@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">릴스금지</string>
+    <string name="accessibility_service_label">릴스금지 (쇼츠·릴스 차단)</string>
+    <string name="accessibility_service_description">YouTube 쇼츠와 Instagram 릴스 화면 진입만 감지하여 즉시 차단합니다. 다른 앱 화면이나 개인정보는 수집하거나 전송하지 않습니다.</string>
+</resources>

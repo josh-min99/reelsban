@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ReelsBan</string>
+    <string name="accessibility_service_label">ReelsBan (Shorts &amp; Reels Blocker)</string>
+    <string name="accessibility_service_description">Detects only YouTube Shorts and Instagram Reels screens to block them immediately. No content from other apps or personal data is collected or transmitted.</string>
+</resources>

@@ -1,0 +1,10 @@
+{
+  "name": "reelsban-pc-extension",
+  "version": "1.0.0",
+  "description": "Chrome/Edge MV3 extension that hides and blocks YouTube Shorts and Instagram Reels with stats dashboard.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/unit/*.test.mjs tests/system/*.test.mjs"
+  }
+}

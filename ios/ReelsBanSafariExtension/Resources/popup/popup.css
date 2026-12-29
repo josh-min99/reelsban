@@ -1,0 +1,89 @@
+:root {
+  color-scheme: dark;
+  --bg: #0b1120;
+  --card: #131c31;
+  --border: #24324f;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --emerald: #10b981;
+  --rose: #fb7185;
+  --violet: #a78bfa;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  width: 280px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+}
+.panel {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.title-group { display: flex; align-items: center; gap: 8px; }
+h1 { margin: 0; font-size: 17px; }
+.badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.2);
+  color: var(--emerald);
+}
+.badge.paused {
+  background: rgba(148, 163, 184, 0.2);
+  color: var(--muted);
+}
+.stats-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px;
+}
+.stats-label { font-size: 11px; color: var(--muted); }
+.stats-value { font-size: 26px; font-weight: 800; margin: 2px 0 8px; }
+.pill-row { display: flex; gap: 8px; }
+.pill {
+  flex: 1;
+  font-size: 12px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  display: flex;
+  justify-content: space-between;
+}
+.pill.yt { background: rgba(251, 113, 133, 0.14); color: var(--rose); }
+.pill.ig { background: rgba(167, 139, 250, 0.14); color: var(--violet); }
+.toggles {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+}
+.btn-reset {
+  width: 100%;
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+.switch input { width: 18px; height: 18px; accent-color: var(--emerald); }

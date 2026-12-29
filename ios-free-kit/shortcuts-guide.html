@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>릴스금지 — 아이폰 무료 설치 가이드</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1120;
+      --card: #131c31;
+      --card-border: #24324f;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --rose: #fb7185;
+      --violet: #a78bfa;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 16px calc(40px + env(safe-area-inset-bottom, 0px));
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+      line-height: 1.55;
+    }
+    .wrap {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    header {
+      padding: 18px 0 12px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #022c22;
+      background: var(--emerald);
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      letter-spacing: -0.02em;
+    }
+    .lead {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .card {
+      margin-top: 16px;
+      padding: 18px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.18);
+      color: var(--emerald);
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    ol, ul {
+      margin: 8px 0 0;
+      padding-left: 20px;
+      font-size: 14px;
+    }
+    li { margin-bottom: 8px; }
+    code {
+      background: #0f172a;
+      border: 1px solid #2b3b5c;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #6ee7b7;
+      word-break: break-all;
+    }
+    .note {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 13px;
+      color: #fde68a;
+    }
+    .tip {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      font-size: 13px;
+      color: #a7f3d0;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .pill {
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #0f172a;
+      border: 1px solid var(--card-border);
+    }
+    .pill.yt { color: var(--rose); }
+    .pill.ig { color: var(--violet); }
+    .pill.ok { color: var(--emerald); }
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="badge">App Store·유료 계정 불필요 · 무료 공유용</span>
+      <h1>릴스금지 — 아이폰(iOS) 설치 가이드</h1>
+      <p class="lead">
+        Apple 정책상 아이폰에서는 다른 앱의 내부 탭을 직접 읽을 수 없습니다.
+        대신 <strong>Safari 확장 스크립트 + 단축어 자동화</strong>를 조합해 DM·스토리·일반 영상은 그대로 쓰면서 쇼츠·릴스만 깔끔하게 차단합니다.
+      </p>
+      <div class="pill-row">
+        <span class="pill yt">YouTube 쇼츠 숨김·리다이렉트</span>
+        <span class="pill ig">Instagram 릴스 숨김·리다이렉트</span>
+        <span class="pill ok">DM·스토리·일반 영상 유지</span>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2><span class="step-num">1</span> Safari 쇼츠·릴스 차단 스크립트 설치</h2>
+      <ol>
+        <li>App Store에서 무료 앱 <strong>Userscripts</strong>(개발자: Justin Wasack)를 설치합니다.</li>
+        <li>아이폰 <strong>파일(Files)</strong> 앱에 <code>릴스금지-iOS-Safari.user.js</code> 파일을 저장합니다. (예: <code>나의 iPhone &gt; Userscripts</code> 폴더를 만들어 넣으면 가장 편합니다.)</li>
+        <li><strong>Userscripts</strong> 앱을 열고 저장 디렉터리를 방금 만든 폴더로 지정합니다.</li>
+        <li>아이폰 <strong>설정 &gt; 앱 &gt; Safari &gt; 확장 프로그램 &gt; Userscripts</strong>를 켜고, 권한을 <code>youtube.com</code>과 <code>instagram.com</code>에 <strong>항상 허용</strong>으로 설정합니다.</li>
+        <li>Safari에서 <code>m.youtube.com/shorts/...</code> 또는 <code>instagram.com/reels/</code>에 접속해 홈으로 즉시 돌아가고 하단에 <code>차단됨</code> 토스트가 뜨는지 확인합니다.</li>
+      </ol>
+      <div class="tip">
+        DM(<code>/direct/</code>)과 스토리(<code>/stories/</code>) 페이지에서는 링크 숨김이 자동으로 꺼지므로 친구와 메시지를 주고받는 데 문제가 없습니다.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="step-num">2</span> YouTube·Instagram 앱 우회 차단 (단축어 자동화)</h2>
+      <p class="lead">기본 앱은 내부 쇼츠·릴스 탭만 막을 수 없으므로, 앱을 열면 클린 Safari로 보내거나 홈으로 돌아가게 설정합니다.</p>
+      <ol>
+        <li>아이폰 기본 앱 <strong>단축어(Shortcuts)</strong>를 열고 하단 <strong>자동화</strong> 탭 → 우측 상단 <strong>+</strong>를 누릅니다.</li>
+        <li><strong>앱</strong>을 선택하고 <strong>YouTube</strong>를 고른 뒤 <strong>열려 있을 때</strong> + <strong>즉시 실행</strong>을 선택합니다. (<em>실행 시 알리기</em>는 끄세요.)</li>
+        <li>동작으로 아래 둘 중 원하는 방식을 추가합니다.
+          <ul>
+            <li><strong>추천(클린 웹 사용)</strong>: <code>URL 열기</code> → <code>https://m.youtube.com</code></li>
+            <li><strong>강력 차단</strong>: <code>홈 화면으로 이동</code></li>
+          </ul>
+        </li>
+        <li><strong>Instagram</strong>도 똑같이 만들어 <code>URL 열기</code> → <code>https://www.instagram.com</code>(또는 <code>홈 화면으로 이동</code>)을 지정합니다.</li>
+        <li>원하면 <strong>설정 &gt; 스크린 타임 &gt; 앱 시간 제한</strong>에서 기본 YouTube·Instagram 앱을 <strong>1분</strong>으로 설정해 이중 잠금을 걸 수 있습니다.</li>
+      </ol>
+      <div class="note">
+        나중에 정식 <strong>릴스금지 네이티브 iOS 앱</strong>(<code>ios/</code>)을 TestFlight·App Store로 배포하면, 단축어 동작에서 <code>reelsban://intercept?app=instagram</code>을 열어 차단 횟수·연속 방어 기록까지 통합할 수 있습니다.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="step-num">3</span> 홈 화면에 "클린 유튜브 / 클린 인스타" 추가</h2>
+      <ol>
+        <li>Safari에서 <code>https://m.youtube.com</code>을 엽니다.</li>
+        <li>하단 <strong>공유 버튼(□↑)</strong> → <strong>홈 화면에 추가</strong>를 눌러 이름을 <code>클린 유튜브</code>로 저장합니다.</li>
+        <li><code>https://www.instagram.com</code>도 같은 방식으로 <code>클린 인스타</code>로 추가합니다.</li>
+        <li>기존 앱 아이콘은 홈 화면에서 제거(앱 보관함으로 이동)하고 새 아이콘을 쓰면 앱처럼 편하게 쓰면서 쇼츠·릴스만 원천 차단됩니다.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>자주 묻는 질문</h2>
+      <ul>
+        <li><strong>개인정보나 비밀번호를 수집하나요?</strong> 아니요. 스크립트는 기기 내부에서만 동작하며 외부 서버로 어떤 데이터도 전송하지 않습니다.</li>
+        <li><strong>차단 횟수는 어디에 저장되나요?</strong> 각 사이트의 브라우저 <code>localStorage</code>에 최근 30일치만 로컬 저장됩니다.</li>
+        <li><strong>잠깐 끄고 싶을 때는?</strong> Safari 주소창 왼쪽 퍼즐/확장 아이콘 → <code>Userscripts</code>에서 토글을 끄면 됩니다.</li>
+      </ul>
+    </section>
+
+    <footer>
+      릴스금지 (ReelsBan) · iOS 무료 공유 킷 v1.0.0
+    </footer>
+  </div>
+</body>
+</html>

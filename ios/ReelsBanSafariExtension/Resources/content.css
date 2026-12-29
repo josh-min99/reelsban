@@ -1,0 +1,83 @@
+/* Mobile & Desktop YouTube Shorts hiding (document_start) */
+html[data-reelsban-yt="on"] ytm-reel-shelf-renderer,
+html[data-reelsban-yt="on"] ytm-shorts-lockup-view-model,
+html[data-reelsban-yt="on"] ytm-shorts-lockup-view-model-v2,
+html[data-reelsban-yt="on"] ytm-rich-section-renderer:has(ytm-reel-shelf-renderer),
+html[data-reelsban-yt="on"] ytm-rich-section-renderer:has(ytm-shorts-lockup-view-model),
+html[data-reelsban-yt="on"] ytm-rich-section-renderer:has(ytm-shorts-lockup-view-model-v2),
+html[data-reelsban-yt="on"] ytm-rich-section-renderer:has(a[href*="/shorts/"]),
+html[data-reelsban-yt="on"] ytm-video-with-context-renderer:has(a[href*="/shorts/"]),
+html[data-reelsban-yt="on"] ytm-compact-video-renderer:has(a[href*="/shorts/"]),
+html[data-reelsban-yt="on"] ytm-pivot-bar-item-renderer:has(a[href="/shorts"]),
+html[data-reelsban-yt="on"] ytm-pivot-bar-item-renderer:has(a[href^="/shorts?"]),
+html[data-reelsban-yt="on"] ytm-pivot-bar-item-renderer .pivot-shorts,
+html[data-reelsban-yt="on"] ytd-guide-entry-renderer:has(a[href="/shorts"]),
+html[data-reelsban-yt="on"] ytd-guide-entry-renderer:has(a[href^="/shorts?"]),
+html[data-reelsban-yt="on"] ytd-guide-entry-renderer:has(a[title="Shorts"]),
+html[data-reelsban-yt="on"] ytd-guide-entry-renderer:has(a[title="쇼츠"]),
+html[data-reelsban-yt="on"] ytd-mini-guide-entry-renderer:has(a[href="/shorts"]),
+html[data-reelsban-yt="on"] ytd-mini-guide-entry-renderer:has(a[title="Shorts"]),
+html[data-reelsban-yt="on"] ytd-mini-guide-entry-renderer:has(a[title="쇼츠"]),
+html[data-reelsban-yt="on"] ytd-rich-shelf-renderer[is-shorts],
+html[data-reelsban-yt="on"] ytd-reel-shelf-renderer,
+html[data-reelsban-yt="on"] grid-shelf-view-model:has(a[href*="/shorts/"]),
+html[data-reelsban-yt="on"] ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+html[data-reelsban-yt="on"] ytd-rich-section-renderer:has(ytd-reel-shelf-renderer),
+html[data-reelsban-yt="on"] ytd-video-renderer:has(a[href*="/shorts/"]),
+html[data-reelsban-yt="on"] ytd-compact-video-renderer:has(a[href*="/shorts/"]),
+html[data-reelsban-yt="on"] ytd-grid-video-renderer:has(a[href*="/shorts/"]),
+html[data-reelsban-yt="on"] ytd-rich-item-renderer:has(a[href*="/shorts/"]),
+html[data-reelsban-yt="on"] yt-tab-shape[tab-title="Shorts"],
+html[data-reelsban-yt="on"] yt-tab-shape[tab-title="쇼츠"],
+html[data-reelsban-yt="on"] [data-reelsban-hidden="true"] {
+  display: none !important;
+}
+
+/* Instagram Reels hiding (strictly excludes /direct/ DMs and /stories/) */
+html[data-reelsban-ig="on"]:not([data-reelsban-ig-safe="on"]) a[href="/reels/"],
+html[data-reelsban-ig="on"]:not([data-reelsban-ig-safe="on"]) a[href="/reels"],
+html[data-reelsban-ig="on"]:not([data-reelsban-ig-safe="on"]) nav a[href^="/reels/"],
+html[data-reelsban-ig="on"]:not([data-reelsban-ig-safe="on"]) div:has(> a[href="/reels/"]),
+html[data-reelsban-ig="on"]:not([data-reelsban-ig-safe="on"]) div:has(> a[href="/reels"]),
+html[data-reelsban-ig="on"]:not([data-reelsban-ig-safe="on"]) [data-reelsban-hidden="true"] {
+  display: none !important;
+}
+
+/* Safe-area-aware mobile toast */
+.reelsban-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 10px);
+  z-index: 2147483647;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 32px);
+  padding: 11px 16px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid rgba(16, 185, 129, 0.6);
+  color: #f8fafc;
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.reelsban-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.reelsban-toast-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  flex-shrink: 0;
+}

@@ -1,0 +1,162 @@
+name: ReelsBan
+options:
+  bundleIdPrefix: com.reelsban
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+  xcodeVersion: "16.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""
+
+targets:
+  ReelsBan:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: ReelsBanApp
+        excludes:
+          - Info.plist
+          - "*.entitlements"
+      - path: Shared
+    info:
+      path: ReelsBanApp/Info.plist
+    entitlements:
+      path: ReelsBanApp/ReelsBan.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.reelsban.ios
+        PRODUCT_NAME: ReelsBan
+        CODE_SIGN_ENTITLEMENTS: ReelsBanApp/ReelsBan.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    dependencies:
+      - target: ReelsBanSafariExtension
+        embed: true
+        codeSign: false
+      - target: ReelsBanShieldConfiguration
+        embed: true
+        codeSign: false
+      - target: ReelsBanDeviceActivityMonitor
+        embed: true
+        codeSign: false
+      - sdk: SafariServices.framework
+      - sdk: FamilyControls.framework
+      - sdk: ManagedSettings.framework
+      - sdk: DeviceActivity.framework
+
+  ReelsBanSafariExtension:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: ReelsBanSafariExtension
+        excludes:
+          - Info.plist
+          - "*.entitlements"
+          - Resources/**
+      - path: Shared
+      - path: ReelsBanSafariExtension/Resources/manifest.json
+        buildPhase: resources
+      - path: ReelsBanSafariExtension/Resources/content.css
+        buildPhase: resources
+      - path: ReelsBanSafariExtension/Resources/content.js
+        buildPhase: resources
+      - path: ReelsBanSafariExtension/Resources/background.js
+        buildPhase: resources
+      - path: ReelsBanSafariExtension/Resources/popup
+        type: folder
+        buildPhase: resources
+      - path: ReelsBanSafariExtension/Resources/icons
+        type: folder
+        buildPhase: resources
+    info:
+      path: ReelsBanSafariExtension/Info.plist
+    entitlements:
+      path: ReelsBanSafariExtension/ReelsBanSafariExtension.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.reelsban.ios.safari-extension
+        PRODUCT_NAME: ReelsBanSafariExtension
+        CODE_SIGN_ENTITLEMENTS: ReelsBanSafariExtension/ReelsBanSafariExtension.entitlements
+        SKIP_INSTALL: YES
+    dependencies:
+      - sdk: SafariServices.framework
+
+  ReelsBanShieldConfiguration:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: ReelsBanShieldConfiguration
+        excludes:
+          - Info.plist
+          - "*.entitlements"
+      - path: Shared
+    info:
+      path: ReelsBanShieldConfiguration/Info.plist
+    entitlements:
+      path: ReelsBanShieldConfiguration/ReelsBanShieldConfiguration.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.reelsban.ios.shield-config
+        PRODUCT_NAME: ReelsBanShieldConfiguration
+        CODE_SIGN_ENTITLEMENTS: ReelsBanShieldConfiguration/ReelsBanShieldConfiguration.entitlements
+        SKIP_INSTALL: YES
+    dependencies:
+      - sdk: ManagedSettings.framework
+      - sdk: ManagedSettingsUI.framework
+
+  ReelsBanDeviceActivityMonitor:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: ReelsBanDeviceActivityMonitor
+        excludes:
+          - Info.plist
+          - "*.entitlements"
+      - path: Shared
+    info:
+      path: ReelsBanDeviceActivityMonitor/Info.plist
+    entitlements:
+      path: ReelsBanDeviceActivityMonitor/ReelsBanDeviceActivityMonitor.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.reelsban.ios.device-activity
+        PRODUCT_NAME: ReelsBanDeviceActivityMonitor
+        CODE_SIGN_ENTITLEMENTS: ReelsBanDeviceActivityMonitor/ReelsBanDeviceActivityMonitor.entitlements
+        SKIP_INSTALL: YES
+    dependencies:
+      - sdk: DeviceActivity.framework
+      - sdk: ManagedSettings.framework
+
+  ReelsBanTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: ReelsBanTests
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.reelsban.ios.tests
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies: []
+
+schemes:
+  ReelsBan:
+    build:
+      targets:
+        ReelsBan: all
+        ReelsBanTests: [test]
+    test:
+      config: Debug
+      targets:
+        - ReelsBanTests

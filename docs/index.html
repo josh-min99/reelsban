@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="릴스금지 (ReelsBan) — YouTube 쇼츠·Instagram 릴스 차단. Android APK, iPhone Safari 스크립트, PC Chrome/Edge 확장 무료 다운로드." />
+  <meta property="og:title" content="릴스금지 (ReelsBan) — 쇼츠·릴스 차단" />
+  <meta property="og:description" content="일반 영상·DM·스토리는 그대로, 쇼츠와 릴스만 차단하세요. Android · iPhone · PC 무료 다운로드." />
+  <title>릴스금지 (ReelsBan) — 다운로드 & 설치 가이드</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070d19;
+      --surface: #111a2e;
+      --surface-alt: #0d1526;
+      --border: #233252;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-dark: #059669;
+      --rose: #fb7185;
+      --violet: #a78bfa;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, rgba(16, 185, 129, 0.14), transparent 46%), var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      line-height: 1.58;
+      padding: 20px 16px calc(48px + env(safe-area-inset-bottom, 0px));
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .hero {
+      padding: 18px 0 20px;
+      text-align: center;
+    }
+    .logo {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      font-size: 26px;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+    .badge.version {
+      background: rgba(148, 163, 184, 0.12);
+      border-color: var(--border);
+      color: #cbd5e1;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(26px, 5vw, 34px);
+      letter-spacing: -0.025em;
+    }
+    .subtitle {
+      margin: 0 auto;
+      max-width: 520px;
+      color: var(--muted);
+      font-size: 14.5px;
+    }
+    .share-bar {
+      margin-top: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px 6px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      max-width: 100%;
+    }
+    .share-url {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 220px;
+    }
+    .btn-copy {
+      border: 0;
+      border-radius: 999px;
+      padding: 6px 12px;
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-copy:hover { background: rgba(16, 185, 129, 0.3); }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 18px 0 14px;
+      padding: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+    .tab-btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.55);
+    }
+    .detected-note {
+      margin: 0 0 12px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 19px;
+      letter-spacing: -0.015em;
+    }
+    .card-lead {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+    .download-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--emerald), var(--emerald-dark));
+      color: #022c22;
+      font-size: 15px;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+    .download-btn:hover { filter: brightness(1.06); }
+    .download-btn:active { transform: scale(0.99); }
+    .secondary-link {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: #6ee7b7;
+      text-decoration: underline;
+    }
+    .meta-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .meta-box code {
+      display: block;
+      margin-top: 3px;
+      font-size: 11px;
+      color: #cbd5e1;
+      word-break: break-all;
+      background: transparent;
+      border: 0;
+      padding: 0;
+    }
+    h3 {
+      margin: 0 0 10px;
+      font-size: 16px;
+    }
+    ol, ul {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 14px;
+    }
+    li { margin-bottom: 9px; }
+    code {
+      background: var(--surface-alt);
+      border: 1px solid #2b3c60;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      color: #6ee7b7;
+      word-break: break-all;
+    }
+    .callout {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+    }
+    .callout.warn {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      color: #fde68a;
+    }
+    .callout.safe {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #a7f3d0;
+    }
+    .oem-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .oem-item {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+    .oem-item strong {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--text);
+    }
+    .feature-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+    .pill.yt { color: var(--rose); }
+    .pill.ig { color: var(--violet); }
+    .pill.ok { color: var(--emerald); }
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    footer a { color: #94a3b8; }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+      transform: translate(-50%, 10px);
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+    @media (max-width: 480px) {
+      .card { padding: 16px; }
+      .tab-btn { font-size: 12.5px; padding: 10px 4px; }
+      .share-url { max-width: 170px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="logo" aria-hidden="true">🛡️</div>
+      <div class="badges">
+        <span class="badge">100% 기기 내부 동작 · 개인정보 수집 없음</span>
+        <span class="badge version">v1.0.0 · 오픈소스</span>
+      </div>
+      <h1>릴스금지 (ReelsBan)</h1>
+      <p class="subtitle">
+        일반 YouTube 영상과 Instagram 피드·DM·스토리는 그대로 두고,<br />
+        시간을 잡아먹는 <strong>쇼츠와 릴스만 즉시 차단</strong>합니다.
+      </p>
+      <div class="share-bar">
+        <span class="share-url" id="share-url-text">https://josh-min99.github.io/reelsban/</span>
+        <button class="btn-copy" id="btn-copy-link" type="button">링크 복사</button>
+      </div>
+    </header>
+
+    <div class="tabs" role="tablist" aria-label="기기 선택">
+      <button class="tab-btn" role="tab" id="tab-android" aria-controls="panel-android" aria-selected="true" data-platform="android" type="button">Android</button>
+      <button class="tab-btn" role="tab" id="tab-ios" aria-controls="panel-ios" aria-selected="false" data-platform="ios" type="button">iPhone (iOS)</button>
+      <button class="tab-btn" role="tab" id="tab-pc" aria-controls="panel-pc" aria-selected="false" data-platform="pc" type="button">PC (Chrome/Edge)</button>
+    </div>
+    <p class="detected-note" id="detected-note">기기에 맞는 설치 안내가 자동으로 선택됩니다.</p>
+
+    <!-- Android Panel -->
+    <section id="panel-android" class="panel active" role="tabpanel" aria-labelledby="tab-android">
+      <div class="card">
+        <h2>Android 앱 다운로드</h2>
+        <p class="card-lead">갤럭시·픽셀·샤오미·OPPO·Vivo 등 Android 8.0 이상 지원 · 팝업 창·분할 화면·브라우저 우회까지 차단</p>
+        <a class="download-btn" href="https://github.com/josh-min99/reelsban/releases/download/v1.0.0/ReelsBan-v1.0.0-android.apk" download>
+          APK 다운로드 (1.11 MB)
+        </a>
+        <div class="feature-pills">
+          <span class="pill yt">YouTube 쇼츠 차단</span>
+          <span class="pill ig">Instagram 릴스 차단</span>
+          <span class="pill ok">팝업·분할화면·브라우저 우회 방어</span>
+        </div>
+        <div class="meta-box">
+          파일: ReelsBan-v1.0.0-android.apk (1,165,828 bytes · 정식 서명 v2/v3)
+          <code>SHA-256: b017db282d3108cdf2b524d7db141bfc4c47bf4222f2bfbb3a3506bc44ffc37a</code>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>설치 방법 (약 1분 소요)</h3>
+        <ol>
+          <li>위 <strong>APK 다운로드</strong> 버튼을 눌러 받은 파일을 실행합니다.</li>
+          <li><strong>"출처를 알 수 없는 앱"</strong> 허용 안내가 나오면 허용합니다.</li>
+          <li><strong>삼성 갤럭시</strong>에서 <em>"앱이 설치되지 않음"</em> 또는 보안 경고가 뜨면 <code>설정 → 보안 및 개인정보 보호 → 보안 위험 자동 차단</code>을 잠시 끈 뒤 설치하세요. (설치 후 다시 켜도 됩니다.)</li>
+          <li>앱을 열면 2단계 버튼이 보입니다 (Android 13 이상):
+            <ul>
+              <li><strong>1. 제한된 설정</strong>: 앱 정보 우측 상단 <code>⋮</code> → <strong>제한된 설정 허용</strong></li>
+              <li><strong>2. 접근성 켜기</strong>: 접근성 목록에서 <strong>릴스금지</strong> 켜기</li>
+            </ul>
+          </li>
+        </ol>
+        <div class="callout warn">
+          <strong>절전으로 차단이 끊기지 않게 설정하세요.</strong> 앱 하단의 <em>백그라운드 유지 설정</em>에서 기기별 안내대로 해제해 두면 안정적입니다.
+        </div>
+        <div class="oem-grid">
+          <div class="oem-item"><strong>삼성 갤럭시</strong>앱 정보 → 배터리 → <code>제한 없음</code></div>
+          <div class="oem-item"><strong>샤오미 / Redmi / POCO</strong><code>자동 시작</code> 허용 + 배터리 <code>제한 없음</code> + 최근 앱 잠금</div>
+          <div class="oem-item"><strong>OPPO / OnePlus / Realme</strong>배터리 사용 → <code>백그라운드 활동 허용</code> + 자동 실행</div>
+          <div class="oem-item"><strong>Pixel / 순정 Android</strong>배터리 최적화 목록에서 <code>제외(제한 없음)</code></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- iOS Panel -->
+    <section id="panel-ios" class="panel" role="tabpanel" aria-labelledby="tab-ios">
+      <div class="card">
+        <h2>iPhone (iOS) 무료 차단 킷</h2>
+        <p class="card-lead">Apple 보안 정책상 다른 앱의 내부 탭은 직접 읽을 수 없습니다. 무료 Safari 확장 스크립트와 단축어 자동화로 DM·스토리·일반 영상은 그대로 쓰면서 쇼츠·릴스만 차단합니다.</p>
+        <a class="download-btn" href="https://github.com/josh-min99/reelsban/releases/download/v1.0.0/reelsban-ios-safari.user.js" download>
+          iOS Safari 스크립트 다운로드 (16.1 KB)
+        </a>
+        <a class="secondary-link" href="./reelsban-ios-safari.user.js" download>다운로드가 안 될 때 대체 링크 (직접 열기/저장)</a>
+        <div class="meta-box">
+          파일: reelsban-ios-safari.user.js (16,506 bytes)
+          <code>SHA-256: 8e5cd9ca49baefcf40ffdd427def9bb5f1af6f5a6fd21c7efa85b65963fb989f</code>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>1. Safari 쇼츠·릴스 차단 설정</h3>
+        <ol>
+          <li>App Store에서 무료 앱 <strong>Userscripts</strong>(Justin Wasack)를 설치합니다.</li>
+          <li>위에서 받은 <code>reelsban-ios-safari.user.js</code>를 <strong>파일(Files)</strong> 앱의 <code>나의 iPhone &gt; Userscripts</code> 폴더에 저장합니다.</li>
+          <li><strong>Userscripts</strong> 앱을 열어 스크립트 폴더를 해당 위치로 지정합니다.</li>
+          <li>아이폰 <code>설정 → 앱 → Safari → 확장 프로그램 → Userscripts</code>를 켜고 <code>youtube.com</code>, <code>instagram.com</code>을 <strong>항상 허용</strong>으로 변경합니다.</li>
+        </ol>
+        <div class="callout safe">
+          DM(<code>/direct/</code>)과 스토리(<code>/stories/</code>)에서는 링크 숨김이 자동으로 꺼지므로 친구와 메시지를 주고받는 데 문제가 없습니다.
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>2. 기본 YouTube·Instagram 앱 우회 차단 (단축어)</h3>
+        <ol>
+          <li>기본 <strong>단축어(Shortcuts)</strong> 앱 → <strong>자동화</strong> 탭 → <strong>+</strong> → <strong>앱</strong> 선택</li>
+          <li><strong>YouTube</strong>를 고르고 <strong>열려 있을 때</strong> + <strong>즉시 실행</strong> 선택 (<em>실행 시 알리기</em> 끄기)</li>
+          <li>동작으로 <code>URL 열기</code> → <code>https://m.youtube.com</code> (또는 강력 차단 시 <code>홈 화면으로 이동</code>) 추가</li>
+          <li><strong>Instagram</strong>도 동일하게 <code>https://www.instagram.com</code> 또는 <code>홈 화면으로 이동</code>으로 설정</li>
+          <li>Safari에서 각 사이트를 열고 <strong>공유(□↑) → 홈 화면에 추가</strong>하면 앱처럼 쓸 수 있습니다.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- PC Panel -->
+    <section id="panel-pc" class="panel" role="tabpanel" aria-labelledby="tab-pc">
+      <div class="card">
+        <h2>PC (Chrome · Edge) 확장 프로그램</h2>
+        <p class="card-lead">Windows·macOS Chrome / Edge에서 YouTube 쇼츠와 Instagram 릴스 UI를 숨기고 URL 진입 시 홈/피드로 즉시 돌려보냅니다.</p>
+        <a class="download-btn" href="https://github.com/josh-min99/reelsban/releases/download/v1.0.0/ReelsBan-v1.0.0-pc-chrome.zip" download>
+          PC 확장 ZIP 다운로드 (20.7 KB)
+        </a>
+        <div class="meta-box">
+          파일: ReelsBan-v1.0.0-pc-chrome.zip (21,174 bytes)
+          <code>SHA-256: eb7a9f7b9e20697534143a82bdbeddae53e61f2ed4b69b048b4e6a0dc4c78654</code>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>설치 방법</h3>
+        <ol>
+          <li>다운로드한 <code>ReelsBan-v1.0.0-pc-chrome.zip</code>의 압축을 풉니다.</li>
+          <li>브라우저 주소창에 <code>chrome://extensions</code> (Edge는 <code>edge://extensions</code>)를 입력해 이동합니다.</li>
+          <li>우측 상단의 <strong>개발자 모드</strong>를 켭니다.</li>
+          <li><strong>압축해제된 확장 프로그램을 로드합니다</strong>를 눌러 압축을 푼 <code>reelsban-pc-extension</code> 폴더를 선택합니다.</li>
+          <li>원하면 확장 세부정보에서 <strong>시크릿 모드에서 허용</strong>까지 켜두세요.</li>
+        </ol>
+      </div>
+    </section>
+
+    <div class="card">
+      <h3>개인정보 및 안전 안내</h3>
+      <ul>
+        <li>서버로 어떤 데이터도 전송하지 않으며, 모든 감지·통계는 내 기기 내부에서만 동작합니다.</li>
+        <li>Android 접근성 서비스는 YouTube·Instagram·지원 브라우저의 쇼츠/릴스 화면 진입 여부만 확인합니다.</li>
+        <li>전체 소스코드와 빌드 워크플로는 GitHub 저장소에 공개되어 있습니다.</li>
+      </ul>
+    </div>
+
+    <footer>
+      릴스금지 (ReelsBan) v1.0.0 · <a href="https://github.com/josh-min99/reelsban" target="_blank" rel="noopener">GitHub 저장소</a> · <a href="https://github.com/josh-min99/reelsban/releases/tag/v1.0.0" target="_blank" rel="noopener">릴리스 노트</a>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">링크를 복사했습니다!</div>
+
+  <script>
+    (() => {
+      const tabs = Array.from(document.querySelectorAll(".tab-btn"));
+      const panels = {
+        android: document.getElementById("panel-android"),
+        ios: document.getElementById("panel-ios"),
+        pc: document.getElementById("panel-pc"),
+      };
+      const detectedNote = document.getElementById("detected-note");
+      const toast = document.getElementById("toast");
+      const copyBtn = document.getElementById("btn-copy-link");
+      const shareUrlText = document.getElementById("share-url-text");
+
+      function selectTab(platform) {
+        tabs.forEach((btn) => {
+          const active = btn.dataset.platform === platform;
+          btn.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        Object.entries(panels).forEach(([key, panel]) => {
+          panel.classList.toggle("active", key === platform);
+        });
+      }
+
+      tabs.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectTab(btn.dataset.platform);
+        });
+      });
+
+      const ua = (navigator.userAgent || "").toLowerCase();
+      let initial = "android";
+      if (/iphone|ipad|ipod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) {
+        initial = "ios";
+        detectedNote.textContent = "iPhone(iOS) 기기로 인식되어 Safari 무료 차단 킷을 먼저 표시했습니다.";
+      } else if (/android/.test(ua)) {
+        initial = "android";
+        detectedNote.textContent = "Android 기기로 인식되어 APK 설치 안내를 먼저 표시했습니다.";
+      } else {
+        initial = "pc";
+        detectedNote.textContent = "PC 브라우저로 인식되어 Chrome·Edge 확장 설치 안내를 먼저 표시했습니다.";
+      }
+      selectTab(initial);
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("show");
+        window.setTimeout(() => toast.classList.remove("show"), 2000);
+      }
+
+      copyBtn.addEventListener("click", async () => {
+        const text = shareUrlText.textContent.trim();
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const area = document.createElement("textarea");
+            area.value = text;
+            area.style.position = "fixed";
+            area.style.opacity = "0";
+            document.body.appendChild(area);
+            area.select();
+            document.execCommand("copy");
+            area.remove();
+          }
+          showToast("공유 링크를 복사했습니다!");
+        } catch {
+          showToast("주소창의 링크를 직접 복사해 주세요.");
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

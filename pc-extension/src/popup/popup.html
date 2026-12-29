@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>릴스금지 PC</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="shield-badge" aria-hidden="true">
+            <img src="../../icons/icon48.png" alt="" width="28" height="28" />
+          </div>
+          <div>
+            <h1>릴스금지 PC</h1>
+            <p id="statusSubtitle" class="status-subtitle">실시간 보호 중</p>
+          </div>
+        </div>
+        <label class="switch" title="전체 차단 켜기/끄기">
+          <input type="checkbox" id="toggleMaster" />
+          <span class="slider"></span>
+        </label>
+      </header>
+
+      <section id="incognitoBanner" class="incognito-banner hidden">
+        <p>시크릿 창에서도 막으려면 확장 관리에서 <strong>시크릿 모드에서 허용</strong>을 켜세요.</p>
+        <button id="btnOpenExtensions" type="button" class="text-btn">설정 열기</button>
+      </section>
+
+      <section class="card hero-card">
+        <div class="card-label">오늘의 방어</div>
+        <div class="hero-main">
+          <div>
+            <div id="todayCount" class="hero-count">0회 방어</div>
+            <div id="todaySaved" class="hero-saved">아낀 시간 약 0분</div>
+          </div>
+          <div class="hero-icon" aria-hidden="true">🛡</div>
+        </div>
+
+        <div class="pill-row">
+          <div class="pill yt">
+            <span class="pill-name"><span class="dot yt"></span>YouTube 쇼츠</span>
+            <span id="todayYt" class="pill-value">0회</span>
+          </div>
+          <div class="pill ig">
+            <span class="pill-name"><span class="dot ig"></span>Instagram 릴스</span>
+            <span id="todayIg" class="pill-value">0회</span>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="summary-row">
+          <div class="summary-item">
+            <span class="summary-label">누적 차단</span>
+            <span id="totalCount" class="summary-value">0회</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">총 아낀 시간</span>
+            <span id="totalSaved" class="summary-value">0분</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">연속 방어</span>
+            <span id="streakDays" class="summary-value">0일</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">차단 및 숨김 설정</h2>
+
+        <div class="toggle-row">
+          <div>
+            <div class="row-title">YouTube 쇼츠 차단</div>
+            <div id="ytMeta" class="row-sub">오늘 0회 · 누적 0회</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleYt" />
+            <span class="slider yt"></span>
+          </label>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="row-title">Instagram 릴스 차단</div>
+            <div id="igMeta" class="row-sub">오늘 0회 · 누적 0회</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleIg" />
+            <span class="slider ig"></span>
+          </label>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="row-title">쇼츠·릴스 UI 완전 숨김</div>
+            <div class="row-sub">홈 선반·사이드바 버튼 숨김 (DM 유지)</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleHideUi" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="row-title">차단 알림 토스트 표시</div>
+            <div class="row-sub">홈/피드 이동 후 방어 횟수 짧게 표시</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleToast" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="chips-block">
+          <div class="row-title">1회 차단당 아낀 시간 기준</div>
+          <div id="minutesChips" class="chip-row">
+            <button type="button" class="chip" data-minutes="5">5분</button>
+            <button type="button" class="chip" data-minutes="10">10분</button>
+            <button type="button" class="chip" data-minutes="15">15분</button>
+            <button type="button" class="chip" data-minutes="20">20분</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">최근 7일 차단 추이</h2>
+          <div class="legend">
+            <span><span class="dot yt"></span>쇼츠</span>
+            <span><span class="dot ig"></span>릴스</span>
+          </div>
+        </div>
+        <div id="weeklyChart" class="chart"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">최근 차단 기록</h2>
+          <button id="btnResetStats" type="button" class="danger-btn">통계 초기화</button>
+        </div>
+        <div id="resetConfirm" class="reset-confirm hidden">
+          <span>통계와 기록을 모두 초기화할까요?</span>
+          <div class="confirm-actions">
+            <button id="btnCancelReset" type="button" class="small-btn">취소</button>
+            <button id="btnConfirmReset" type="button" class="small-btn danger">초기화</button>
+          </div>
+        </div>
+        <div id="recentList" class="recent-list"></div>
+      </section>
+    </main>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

@@ -23,6 +23,7 @@ import com.reelsban.app.model.BlockSettings
 import com.reelsban.app.model.BlockedPlatform
 import com.reelsban.app.model.SupportedBrowsers
 import com.reelsban.app.ui.BlockedOverlayActivity
+import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -32,6 +33,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
@@ -41,6 +43,7 @@ class ShortsBlockerAccessibilityService : AccessibilityService() {
     private val mainHandler = Handler(Looper.getMainLooper())
     private val cooldownGuard = BlockCooldownGuard()
     private val powerFilter = EventPowerFilter()
+    private val youtubeUsageTracker = YouTubeUsageTracker()
     private val scanLock = Any()
 
     @Volatile
@@ -55,7 +58,17 @@ class ShortsBlockerAccessibilityService : AccessibilityService() {
     @Volatile
     private var hasActiveTargetWindow: Boolean = false
 
+    @Volatile
+    private var lastUsageResetNonce: Int = -1
+
+    @Volatile
+    private var lastPersistedUsageSeconds: Int = -1
+
+    @Volatile
+    private var lastPersistedUsageDate: String = ""
+
     private var multiWindowWatchdogJob: Job? = null
+    private var youtubeUsageTimerJob: Job? = null
     private var overlayController: SystemBlockOverlayController? = null
     private var screenStateReceiver: BroadcastReceiver? = null
     private var activeToast: Toast? = null
@@ -86,9 +99,30 @@ class ShortsBlockerAccessibilityService : AccessibilityService() {
                 currentSettings = settings
                 settingsLoaded = true
                 if (!settings.isMasterEnabled) {
+                    flushYouTubeUsage(isYouTubeActive = false, isScreenInteractive = isScreenInteractive)
+                    syncYouTubeUsageTimer(shouldRun = false, remainingMillis = 0L)
                     overlayController?.dismiss()
                     hasActiveTargetWindow = false
                     syncMultiWindowWatchdog(hasMultiWindowTarget = false)
+                } else if (!settings.youtubeDailyLimitEnabled) {
+                    syncYouTubeUsageTimer(shouldRun = false, remainingMillis = 0L)
+                }
+            }
+        }
+        scope.launch {
+            repository.observeYouTubeUsage(flowOf(LocalDate.now())).collect { usage ->
+                val todayIso = LocalDate.now().toString()
+                if (lastUsageResetNonce < 0) {
+                    youtubeUsageTracker.hydrate(usage.dateIso, usage.usedSeconds, todayIso)
+                    lastUsageResetNonce = usage.resetNonce
+                    lastPersistedUsageDate = usage.dateIso
+                    lastPersistedUsageSeconds = usage.usedSeconds
+                } else if (usage.resetNonce != lastUsageResetNonce) {
+                    youtubeUsageTracker.resetForToday(todayIso)
+                    lastUsageResetNonce = usage.resetNonce
+                    lastPersistedUsageDate = todayIso
+                    lastPersistedUsageSeconds = 0
+                    overlayController?.dismiss()
                 }
             }
         }
@@ -103,6 +137,8 @@ class ShortsBlockerAccessibilityService : AccessibilityService() {
                         Intent.ACTION_SCREEN_OFF -> {
                             isScreenInteractive = false
                             hasActiveTargetWindow = false
+                            flushYouTubeUsage(isYouTubeActive = false, isScreenInteractive = false)
+                            syncYouTubeUsageTimer(shouldRun = false, remainingMillis = 0L)
                             syncMultiWindowWatchdog(hasMultiWindowTarget = false)
                             overlayController?.dismiss()
                         }
@@ -197,6 +233,11 @@ class ShortsBlockerAccessibilityService : AccessibilityService() {
 
             if (candidateWindows.isEmpty()) {
                 val fallbackRoot = rootInActiveWindow ?: run {
+                    handleYouTubeUsageUpdate(
+                        hasActiveYouTubeWindow = false,
+                        youtubePresentation = WindowPresentation.FULLSCREEN,
+                        settings = settings,
+                    )
                     if (overlayController?.isShowing == true) {
                         overlayController?.dismiss()
                     }
@@ -208,10 +249,19 @@ class ShortsBlockerAccessibilityService : AccessibilityService() {
                 }
                 var foundBlocked = false
                 var hasTarget = false
+                var hasYouTubeActive = false
                 try {
                     val pkg = fallbackRoot.packageName?.toString()
                     val isTarget = BlockedPlatform.fromPackageName(pkg) != null
                     val isBrowser = settings.blockBrowserShortsAndReels && SupportedBrowsers.isBrowser(pkg)
+                    if (pkg in BlockedPlatform.YOUTUBE_SHORTS.packageNames) {
+                        hasYouTubeActive = true
+                    } else if (SupportedBrowsers.isBrowser(pkg)) {
+                        val browserUrl = AccessibilityNodeSnapshotter.findVisibleBrowserUrl(fallbackRoot)
+                        if (ShortsDetector.isYouTubeBrowserUrl(browserUrl)) {
+                            hasYouTubeActive = true
+                        }
+                    }
                     if (isTarget || isBrowser) {
                         hasTarget = true
                         val detection = detectForWindow(fallbackRoot, pkg, isBrowser, settings)
@@ -233,6 +283,14 @@ class ShortsBlockerAccessibilityService : AccessibilityService() {
                 } finally {
                     @Suppress("DEPRECATION")
                     fallbackRoot.recycle()
+                }
+                val limitBlocked = handleYouTubeUsageUpdate(
+                    hasActiveYouTubeWindow = hasYouTubeActive,
+                    youtubePresentation = WindowPresentation.FULLSCREEN,
+                    settings = settings,
+                )
+                if (limitBlocked) {
+                    foundBlocked = true
                 }
                 if (!foundBlocked && overlayController?.isShowing == true) {
                     overlayController?.dismiss()
@@ -302,6 +360,8 @@ class ShortsBlockerAccessibilityService : AccessibilityService() {
             var hasMultiWindowTarget = false
             var foundBlockedContent = false
             var handledBlock = false
+            var hasActiveYouTubeWindow = false
+            var youtubePresentation = WindowPresentation.FULLSCREEN
 
             try {
                 for (target in matchedTargets) {
@@ -318,6 +378,17 @@ class ShortsBlockerAccessibilityService : AccessibilityService() {
 
                         if (presentation == WindowPresentation.MULTI_WINDOW_OR_POPUP) {
                             hasMultiWindowTarget = true
+                        }
+
+                        if (target.packageName in BlockedPlatform.YOUTUBE_SHORTS.packageNames) {
+                            hasActiveYouTubeWindow = true
+                            youtubePresentation = presentation
+                        } else if (target.isBrowser) {
+                            val url = AccessibilityNodeSnapshotter.findVisibleBrowserUrl(root)
+                            if (ShortsDetector.isYouTubeBrowserUrl(url)) {
+                                hasActiveYouTubeWindow = true
+                                youtubePresentation = presentation
+                            }
                         }
 
                         val detection = detectForWindow(root, target.packageName, target.isBrowser, settings)
@@ -346,6 +417,15 @@ class ShortsBlockerAccessibilityService : AccessibilityService() {
                     @Suppress("DEPRECATION")
                     window.recycle()
                 }
+            }
+
+            val limitBlocked = handleYouTubeUsageUpdate(
+                hasActiveYouTubeWindow = hasActiveYouTubeWindow,
+                youtubePresentation = youtubePresentation,
+                settings = settings,
+            )
+            if (limitBlocked) {
+                foundBlockedContent = true
             }
 
             // Auto-dismiss overlay if the user closed or navigated away from the blocked Shorts/Reels.
@@ -590,6 +670,122 @@ class ShortsBlockerAccessibilityService : AccessibilityService() {
         }
     }
 
+    private fun handleYouTubeUsageUpdate(
+        hasActiveYouTubeWindow: Boolean,
+        youtubePresentation: WindowPresentation,
+        settings: BlockSettings,
+    ): Boolean {
+        val nowMillis = System.currentTimeMillis()
+        val todayIso = LocalDate.now().toString()
+        val limitEnabled = settings.isMasterEnabled && settings.youtubeDailyLimitEnabled
+        val snapshot = youtubeUsageTracker.sync(
+            isYouTubeActive = hasActiveYouTubeWindow,
+            isScreenInteractive = isScreenInteractive,
+            limitEnabled = limitEnabled,
+            limitMinutes = settings.youtubeDailyLimitMinutes,
+            nowMillis = nowMillis,
+            todayIso = todayIso,
+        )
+        val usedSeconds = (snapshot.usedMillis / 1_000L).toInt().coerceAtLeast(0)
+        val dateChanged = snapshot.dateIso != lastPersistedUsageDate
+        val shouldPersist =
+            dateChanged ||
+                (!hasActiveYouTubeWindow && usedSeconds != lastPersistedUsageSeconds) ||
+                kotlin.math.abs(usedSeconds - lastPersistedUsageSeconds) >= 15 ||
+                snapshot.isLimitReached
+        if (shouldPersist) {
+            persistYouTubeUsage(snapshot.dateIso, usedSeconds)
+        }
+
+        if (snapshot.shouldWarnFiveMinutesLeft && settings.showToastFeedback) {
+            mainHandler.post {
+                activeToast?.cancel()
+                val toast = Toast.makeText(
+                    applicationContext,
+                    "유튜브 오늘 남은 시간 5분",
+                    Toast.LENGTH_SHORT,
+                )
+                activeToast = toast
+                toast.show()
+            }
+        }
+
+        val shouldRunTimer =
+            hasActiveYouTubeWindow && isScreenInteractive && limitEnabled && !snapshot.isLimitReached
+        syncYouTubeUsageTimer(shouldRun = shouldRunTimer, remainingMillis = snapshot.remainingMillis)
+
+        if (hasActiveYouTubeWindow && limitEnabled && snapshot.isLimitReached) {
+            if (overlayController?.isShowing != true) {
+                overlayController?.showDailyLimit(
+                    limitMinutes = settings.youtubeDailyLimitMinutes.coerceIn(5, 480),
+                    usedSeconds = usedSeconds,
+                    isMultiWindow = youtubePresentation == WindowPresentation.MULTI_WINDOW_OR_POPUP,
+                    onGoHomeClick = {
+                        mainHandler.post { performGlobalAction(GLOBAL_ACTION_HOME) }
+                    },
+                    onOpenAppClick = {
+                        val intent = Intent(this, MainActivity::class.java).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                        }
+                        startActivity(intent)
+                    },
+                )
+            }
+            if (youtubePresentation == WindowPresentation.FULLSCREEN) {
+                performGlobalAction(GLOBAL_ACTION_HOME)
+            }
+            return true
+        }
+        return false
+    }
+
+    private fun flushYouTubeUsage(isYouTubeActive: Boolean, isScreenInteractive: Boolean) {
+        val nowMillis = System.currentTimeMillis()
+        val todayIso = LocalDate.now().toString()
+        val settings = currentSettings
+        val snapshot = youtubeUsageTracker.sync(
+            isYouTubeActive = isYouTubeActive,
+            isScreenInteractive = isScreenInteractive,
+            limitEnabled = settings.isMasterEnabled && settings.youtubeDailyLimitEnabled,
+            limitMinutes = settings.youtubeDailyLimitMinutes,
+            nowMillis = nowMillis,
+            todayIso = todayIso,
+        )
+        val usedSeconds = (snapshot.usedMillis / 1_000L).toInt().coerceAtLeast(0)
+        if (snapshot.dateIso != lastPersistedUsageDate || usedSeconds != lastPersistedUsageSeconds) {
+            persistYouTubeUsage(snapshot.dateIso, usedSeconds)
+        }
+    }
+
+    private fun persistYouTubeUsage(dateIso: String, usedSeconds: Int) {
+        lastPersistedUsageDate = dateIso
+        lastPersistedUsageSeconds = usedSeconds
+        val repository = (application as ReelsBanApp).repository
+        serviceScope?.launch {
+            repository.saveTodayYouTubeUsageSeconds(dateIso, usedSeconds)
+        }
+    }
+
+    private fun syncYouTubeUsageTimer(shouldRun: Boolean, remainingMillis: Long) {
+        if (!shouldRun) {
+            youtubeUsageTimerJob?.cancel()
+            youtubeUsageTimerJob = null
+            return
+        }
+        val scope = serviceScope ?: return
+        val delayMillis = minOf(YOUTUBE_USAGE_TIMER_MAX_MS, remainingMillis.coerceAtLeast(1_000L))
+        if (youtubeUsageTimerJob?.isActive == true && delayMillis >= YOUTUBE_USAGE_TIMER_MAX_MS) {
+            return
+        }
+        youtubeUsageTimerJob?.cancel()
+        youtubeUsageTimerJob = scope.launch(Dispatchers.Main.immediate) {
+            delay(delayMillis)
+            if (!isActive || !isScreenInteractive || !currentSettings.isMasterEnabled) return@launch
+            val result = scanInteractiveWindows(currentSettings)
+            hasActiveTargetWindow = result.hasTargetWindow
+        }
+    }
+
     private fun syncMultiWindowWatchdog(hasMultiWindowTarget: Boolean) {
         if (!hasMultiWindowTarget || !isScreenInteractive) {
             multiWindowWatchdogJob?.cancel()
@@ -640,6 +836,7 @@ class ShortsBlockerAccessibilityService : AccessibilityService() {
     }
 
     private fun cleanup() {
+        flushYouTubeUsage(isYouTubeActive = false, isScreenInteractive = false)
         _isConnected.value = false
         settingsLoaded = false
         hasActiveTargetWindow = false
@@ -653,6 +850,8 @@ class ShortsBlockerAccessibilityService : AccessibilityService() {
         overlayController = null
         multiWindowWatchdogJob?.cancel()
         multiWindowWatchdogJob = null
+        youtubeUsageTimerJob?.cancel()
+        youtubeUsageTimerJob = null
         powerFilter.reset()
         cooldownGuard.reset()
         serviceScope?.cancel()
@@ -662,6 +861,7 @@ class ShortsBlockerAccessibilityService : AccessibilityService() {
     companion object {
         private const val TAG = "ReelsBanBlocker"
         private const val MULTI_WINDOW_WATCHDOG_INTERVAL_MS = 1_100L
+        private const val YOUTUBE_USAGE_TIMER_MAX_MS = 30_000L
 
         private val _isConnected = MutableStateFlow(false)
         val isConnectedFlow: StateFlow<Boolean> = _isConnected.asStateFlow()

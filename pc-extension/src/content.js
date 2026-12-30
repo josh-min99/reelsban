@@ -6,6 +6,8 @@
 (() => {
   const SETTINGS_KEY = "reelsban_settings";
   const TOAST_SESSION_KEY = "__reelsban_pending_toast__";
+  const LIMIT_OVERLAY_ID = "reelsban-yt-limit-overlay";
+  const HEARTBEAT_INTERVAL_MS = 5000;
 
   const DEFAULT_SETTINGS = {
     isMasterEnabled: true,
@@ -14,12 +16,15 @@
     hideFeedUi: true,
     showToastFeedback: true,
     minutesSavedPerBlock: 10,
+    youtubeDailyLimitEnabled: false,
+    youtubeDailyLimitMinutes: 60,
   };
 
   let currentSettings = { ...DEFAULT_SETTINGS };
   let lastCheckedUrl = "";
   let observer = null;
   let tagRafPending = false;
+  let isYouTubeLimitOverlayActive = false;
 
   function parseTargetUrl(rawUrl) {
     if (typeof rawUrl !== "string") return null;
@@ -281,6 +286,85 @@
     }
   }
 
+  function isYouTubeHost() {
+    const host = window.location.hostname.toLowerCase();
+    return host === "youtube.com" || host === "www.youtube.com" || host === "m.youtube.com";
+  }
+
+  function removeYouTubeLimitOverlay() {
+    isYouTubeLimitOverlayActive = false;
+    const existing = document.getElementById(LIMIT_OVERLAY_ID);
+    if (existing) existing.remove();
+  }
+
+  function showYouTubeLimitOverlay(limitMinutes, usedSeconds) {
+    isYouTubeLimitOverlayActive = true;
+    document.querySelectorAll("video").forEach((video) => {
+      try {
+        video.pause();
+      } catch {
+        // Ignore media pause failures
+      }
+    });
+    const hostEl = document.body || document.documentElement;
+    if (!hostEl) return;
+
+    let overlay = document.getElementById(LIMIT_OVERLAY_ID);
+    const usedMin = Math.floor((Number(usedSeconds) || 0) / 60);
+    if (!overlay) {
+      overlay = document.createElement("div");
+      overlay.id = LIMIT_OVERLAY_ID;
+      const card = document.createElement("div");
+      card.className = "reelsban-limit-card";
+      const badge = document.createElement("div");
+      badge.className = "reelsban-limit-badge";
+      badge.textContent = "YouTube 시청시간 제한 도달";
+      const title = document.createElement("h2");
+      title.className = "reelsban-limit-title";
+      const desc = document.createElement("p");
+      desc.className = "reelsban-limit-desc";
+      card.appendChild(badge);
+      card.appendChild(title);
+      card.appendChild(desc);
+      overlay.appendChild(card);
+      hostEl.appendChild(overlay);
+    }
+    const titleEl = overlay.querySelector(".reelsban-limit-title");
+    const descEl = overlay.querySelector(".reelsban-limit-desc");
+    if (titleEl) {
+      titleEl.textContent = `오늘 유튜브 시청시간(${limitMinutes}분)을 모두 사용했어요`;
+    }
+    if (descEl) {
+      descEl.textContent = `오늘 시청: ${usedMin}분 / 제한: ${limitMinutes}분 · 내일 자정에 자동 초기화됩니다.`;
+    }
+  }
+
+  function syncYouTubeLimitHeartbeat(deltaSeconds) {
+    if (!isYouTubeHost()) return;
+    if (!currentSettings.isMasterEnabled || !currentSettings.youtubeDailyLimitEnabled) {
+      removeYouTubeLimitOverlay();
+      return;
+    }
+    try {
+      chrome.runtime.sendMessage(
+        {
+          type: "YOUTUBE_WATCH_HEARTBEAT",
+          deltaSeconds,
+        },
+        (resp) => {
+          if (!resp?.ok) return;
+          if (resp.limitEnabled && resp.isLimitReached) {
+            showYouTubeLimitOverlay(resp.limitMinutes, resp.usedSeconds);
+          } else {
+            removeYouTubeLimitOverlay();
+          }
+        },
+      );
+    } catch {
+      // Ignore isolated contexts without chrome API
+    }
+  }
+
   function loadSettingsAndStart() {
     // Apply default hiding immediately at document_start to avoid flicker.
     applyDomAttributes();
@@ -296,22 +380,41 @@
         checkCurrentUrlAndRedirect();
         scheduleTagScan();
         flushPendingToast();
+        syncYouTubeLimitHeartbeat(0);
       });
 
       chrome.storage.onChanged.addListener((changes, areaName) => {
-        if (areaName !== "local" || !changes[SETTINGS_KEY]) return;
-        const next = changes[SETTINGS_KEY].newValue;
-        currentSettings = { ...DEFAULT_SETTINGS, ...(next || {}) };
-        lastCheckedUrl = "";
-        applyDomAttributes();
-        checkCurrentUrlAndRedirect();
-        scheduleTagScan();
+        if (areaName !== "local") return;
+        if (changes[SETTINGS_KEY]) {
+          const next = changes[SETTINGS_KEY].newValue;
+          currentSettings = { ...DEFAULT_SETTINGS, ...(next || {}) };
+          lastCheckedUrl = "";
+          applyDomAttributes();
+          checkCurrentUrlAndRedirect();
+          scheduleTagScan();
+        }
+        if (changes[SETTINGS_KEY] || changes.reelsban_stats) {
+          syncYouTubeLimitHeartbeat(0);
+        }
       });
     } catch {
       // Ignore missing chrome API in isolated checks
     }
 
-    const onUrlEvent = () => checkCurrentUrlAndRedirect();
+    if (isYouTubeHost()) {
+      window.setInterval(() => {
+        if (document.visibilityState === "visible") {
+          syncYouTubeLimitHeartbeat(5);
+        }
+      }, HEARTBEAT_INTERVAL_MS);
+    }
+
+    const onUrlEvent = () => {
+      checkCurrentUrlAndRedirect();
+      if (isYouTubeLimitOverlayActive && isYouTubeHost()) {
+        syncYouTubeLimitHeartbeat(0);
+      }
+    };
     window.addEventListener("popstate", onUrlEvent);
     window.addEventListener("yt-navigate-start", onUrlEvent);
     window.addEventListener("yt-navigate-finish", () => {

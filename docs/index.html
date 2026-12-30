@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="description" content="릴스금지 (ReelsBan) — YouTube 쇼츠·Instagram 릴스 차단. Android APK, iPhone Safari 스크립트, PC Chrome/Edge 확장 무료 다운로드." />
-  <meta property="og:title" content="릴스금지 (ReelsBan) — 쇼츠·릴스 차단" />
-  <meta property="og:description" content="일반 영상·DM·스토리는 그대로, 쇼츠와 릴스만 차단하세요. Android · iPhone · PC 무료 다운로드." />
-  <title>릴스금지 (ReelsBan) — 다운로드 & 설치 가이드</title>
+  <meta name="description" content="릴스금지 (ReelsBan) — YouTube 쇼츠·Instagram 릴스 차단 및 유튜브 일일 시청시간 제한. Android(스마트폰·태블릿) APK, PC Chrome/Edge 확장 무료 다운로드." />
+  <meta property="og:title" content="릴스금지 (ReelsBan) — 쇼츠·릴스 차단 & 유튜브 시청시간 제한" />
+  <meta property="og:description" content="일반 영상·DM·스토리는 그대로, 쇼츠·릴스 차단과 유튜브 일일 시청시간 제한까지. Android(폰·태블릿) · PC 무료 다운로드." />
+  <title>릴스금지 (ReelsBan) v1.1.0 — 다운로드 & 설치 가이드</title>
   <style>
     :root {
       color-scheme: dark;
@@ -83,7 +83,7 @@
     }
     .subtitle {
       margin: 0 auto;
-      max-width: 520px;
+      max-width: 540px;
       color: var(--muted);
       font-size: 14.5px;
     }
@@ -121,7 +121,7 @@
 
     .tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
       margin: 18px 0 14px;
       padding: 6px;
@@ -135,7 +135,7 @@
       padding: 11px 8px;
       background: transparent;
       color: var(--muted);
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
       transition: background 0.15s ease, color 0.15s ease;
@@ -148,7 +148,7 @@
     .detected-note {
       margin: 0 0 12px;
       text-align: center;
-      font-size: 12px;
+      font-size: 12.5px;
       color: var(--muted);
     }
     .panel { display: none; }
@@ -188,13 +188,6 @@
     }
     .download-btn:hover { filter: brightness(1.06); }
     .download-btn:active { transform: scale(0.99); }
-    .secondary-link {
-      display: inline-block;
-      margin-top: 10px;
-      font-size: 12.5px;
-      color: #6ee7b7;
-      text-decoration: underline;
-    }
     .meta-box {
       margin-top: 12px;
       padding: 10px 12px;
@@ -313,7 +306,7 @@
     }
     @media (max-width: 480px) {
       .card { padding: 16px; }
-      .tab-btn { font-size: 12.5px; padding: 10px 4px; }
+      .tab-btn { font-size: 13px; padding: 10px 6px; }
       .share-url { max-width: 170px; }
     }
   </style>
@@ -324,12 +317,12 @@
       <div class="logo" aria-hidden="true">🛡️</div>
       <div class="badges">
         <span class="badge">100% 기기 내부 동작 · 개인정보 수집 없음</span>
-        <span class="badge version">v1.0.0 · 오픈소스</span>
+        <span class="badge version">v1.1.0 · 오픈소스</span>
       </div>
       <h1>릴스금지 (ReelsBan)</h1>
       <p class="subtitle">
         일반 YouTube 영상과 Instagram 피드·DM·스토리는 그대로 두고,<br />
-        시간을 잡아먹는 <strong>쇼츠와 릴스만 즉시 차단</strong>합니다.
+        <strong>쇼츠·릴스 차단</strong>과 <strong>유튜브 일일 시청시간 제한</strong>을 한 번에 설정하세요.
       </p>
       <div class="share-bar">
         <span class="share-url" id="share-url-text">https://josh-min99.github.io/reelsban/</span>
@@ -338,8 +331,7 @@
     </header>
 
     <div class="tabs" role="tablist" aria-label="기기 선택">
-      <button class="tab-btn" role="tab" id="tab-android" aria-controls="panel-android" aria-selected="true" data-platform="android" type="button">Android</button>
-      <button class="tab-btn" role="tab" id="tab-ios" aria-controls="panel-ios" aria-selected="false" data-platform="ios" type="button">iPhone (iOS)</button>
+      <button class="tab-btn" role="tab" id="tab-android" aria-controls="panel-android" aria-selected="true" data-platform="android" type="button">Android (폰·태블릿)</button>
       <button class="tab-btn" role="tab" id="tab-pc" aria-controls="panel-pc" aria-selected="false" data-platform="pc" type="button">PC (Chrome/Edge)</button>
     </div>
     <p class="detected-note" id="detected-note">기기에 맞는 설치 안내가 자동으로 선택됩니다.</p>
@@ -348,18 +340,19 @@
     <section id="panel-android" class="panel active" role="tabpanel" aria-labelledby="tab-android">
       <div class="card">
         <h2>Android 앱 다운로드</h2>
-        <p class="card-lead">갤럭시·픽셀·샤오미·OPPO·Vivo 등 Android 8.0 이상 지원 · 팝업 창·분할 화면·브라우저 우회까지 차단</p>
-        <a class="download-btn" href="https://github.com/josh-min99/reelsban/releases/download/v1.0.0/ReelsBan-v1.0.0-android.apk" download>
-          APK 다운로드 (1.11 MB)
+        <p class="card-lead">갤럭시 폰·태블릿(Tab S7 등)·픽셀·샤오미 등 Android 8.0 이상 지원 · 팝업 창·분할 화면·DeX·브라우저 우회 차단 및 유튜브 시청시간 제한</p>
+        <a class="download-btn" href="https://github.com/josh-min99/reelsban/releases/download/v1.1.0/ReelsBan-v1.1.0-android.apk" download>
+          APK 다운로드 (1.13 MB)
         </a>
         <div class="feature-pills">
           <span class="pill yt">YouTube 쇼츠 차단</span>
           <span class="pill ig">Instagram 릴스 차단</span>
-          <span class="pill ok">팝업·분할화면·브라우저 우회 방어</span>
+          <span class="pill ok">유튜브 일일 시청시간 제한</span>
+          <span class="pill ok">태블릿(Tab S7 등)·DeX·팝업 대응</span>
         </div>
         <div class="meta-box">
-          파일: ReelsBan-v1.0.0-android.apk (1,165,828 bytes · 정식 서명 v2/v3)
-          <code>SHA-256: b017db282d3108cdf2b524d7db141bfc4c47bf4222f2bfbb3a3506bc44ffc37a</code>
+          파일: ReelsBan-v1.1.0-android.apk (1,182,211 bytes · 정식 서명 v2/v3)
+          <code>SHA-256: 21876181e968d602f55ea81de8fa66cc496ab5e7ef061e198a474246d36b9000</code>
         </div>
       </div>
 
@@ -368,19 +361,20 @@
         <ol>
           <li>위 <strong>APK 다운로드</strong> 버튼을 눌러 받은 파일을 실행합니다.</li>
           <li><strong>"출처를 알 수 없는 앱"</strong> 허용 안내가 나오면 허용합니다.</li>
-          <li><strong>삼성 갤럭시</strong>에서 <em>"앱이 설치되지 않음"</em> 또는 보안 경고가 뜨면 <code>설정 → 보안 및 개인정보 보호 → 보안 위험 자동 차단</code>을 잠시 끈 뒤 설치하세요. (설치 후 다시 켜도 됩니다.)</li>
+          <li><strong>삼성 갤럭시 폰·태블릿</strong>에서 <em>"앱이 설치되지 않음"</em> 또는 보안 경고가 뜨면 <code>설정 → 보안 및 개인정보 보호 → 보안 위험 자동 차단</code>을 잠시 끈 뒤 설치하세요. (설치 후 다시 켜도 됩니다.)</li>
           <li>앱을 열면 2단계 버튼이 보입니다 (Android 13 이상):
             <ul>
               <li><strong>1. 제한된 설정</strong>: 앱 정보 우측 상단 <code>⋮</code> → <strong>제한된 설정 허용</strong></li>
               <li><strong>2. 접근성 켜기</strong>: 접근성 목록에서 <strong>릴스금지</strong> 켜기</li>
             </ul>
           </li>
+          <li>필요하면 <strong>YouTube 일일 시청시간 제한</strong> 스위치를 켜고 하루 허용 시간(15/30/60/90/120분 또는 ±5분)을 설정하세요. 자정에 자동 초기화되며, 남은 시간 5분 전에 알림이 뜹니다.</li>
         </ol>
         <div class="callout warn">
           <strong>절전으로 차단이 끊기지 않게 설정하세요.</strong> 앱 하단의 <em>백그라운드 유지 설정</em>에서 기기별 안내대로 해제해 두면 안정적입니다.
         </div>
         <div class="oem-grid">
-          <div class="oem-item"><strong>삼성 갤럭시</strong>앱 정보 → 배터리 → <code>제한 없음</code></div>
+          <div class="oem-item"><strong>삼성 갤럭시 (폰·탭)</strong>앱 정보 → 배터리 → <code>제한 없음</code></div>
           <div class="oem-item"><strong>샤오미 / Redmi / POCO</strong><code>자동 시작</code> 허용 + 배터리 <code>제한 없음</code> + 최근 앱 잠금</div>
           <div class="oem-item"><strong>OPPO / OnePlus / Realme</strong>배터리 사용 → <code>백그라운드 활동 허용</code> + 자동 실행</div>
           <div class="oem-item"><strong>Pixel / 순정 Android</strong>배터리 최적화 목록에서 <code>제외(제한 없음)</code></div>
@@ -388,83 +382,51 @@
       </div>
     </section>
 
-    <!-- iOS Panel -->
-    <section id="panel-ios" class="panel" role="tabpanel" aria-labelledby="tab-ios">
-      <div class="card">
-        <h2>iPhone (iOS) 무료 차단 킷</h2>
-        <p class="card-lead">Apple 보안 정책상 다른 앱의 내부 탭은 직접 읽을 수 없습니다. 무료 Safari 확장 스크립트와 단축어 자동화로 DM·스토리·일반 영상은 그대로 쓰면서 쇼츠·릴스만 차단합니다.</p>
-        <a class="download-btn" href="https://github.com/josh-min99/reelsban/releases/download/v1.0.0/reelsban-ios-safari.user.js" download>
-          iOS Safari 스크립트 다운로드 (16.1 KB)
-        </a>
-        <a class="secondary-link" href="./reelsban-ios-safari.user.js" download>다운로드가 안 될 때 대체 링크 (직접 열기/저장)</a>
-        <div class="meta-box">
-          파일: reelsban-ios-safari.user.js (16,506 bytes)
-          <code>SHA-256: 8e5cd9ca49baefcf40ffdd427def9bb5f1af6f5a6fd21c7efa85b65963fb989f</code>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3>1. Safari 쇼츠·릴스 차단 설정</h3>
-        <ol>
-          <li>App Store에서 무료 앱 <strong>Userscripts</strong>(Justin Wasack)를 설치합니다.</li>
-          <li>위에서 받은 <code>reelsban-ios-safari.user.js</code>를 <strong>파일(Files)</strong> 앱의 <code>나의 iPhone &gt; Userscripts</code> 폴더에 저장합니다.</li>
-          <li><strong>Userscripts</strong> 앱을 열어 스크립트 폴더를 해당 위치로 지정합니다.</li>
-          <li>아이폰 <code>설정 → 앱 → Safari → 확장 프로그램 → Userscripts</code>를 켜고 <code>youtube.com</code>, <code>instagram.com</code>을 <strong>항상 허용</strong>으로 변경합니다.</li>
-        </ol>
-        <div class="callout safe">
-          DM(<code>/direct/</code>)과 스토리(<code>/stories/</code>)에서는 링크 숨김이 자동으로 꺼지므로 친구와 메시지를 주고받는 데 문제가 없습니다.
-        </div>
-      </div>
-
-      <div class="card">
-        <h3>2. 기본 YouTube·Instagram 앱 우회 차단 (단축어)</h3>
-        <ol>
-          <li>기본 <strong>단축어(Shortcuts)</strong> 앱 → <strong>자동화</strong> 탭 → <strong>+</strong> → <strong>앱</strong> 선택</li>
-          <li><strong>YouTube</strong>를 고르고 <strong>열려 있을 때</strong> + <strong>즉시 실행</strong> 선택 (<em>실행 시 알리기</em> 끄기)</li>
-          <li>동작으로 <code>URL 열기</code> → <code>https://m.youtube.com</code> (또는 강력 차단 시 <code>홈 화면으로 이동</code>) 추가</li>
-          <li><strong>Instagram</strong>도 동일하게 <code>https://www.instagram.com</code> 또는 <code>홈 화면으로 이동</code>으로 설정</li>
-          <li>Safari에서 각 사이트를 열고 <strong>공유(□↑) → 홈 화면에 추가</strong>하면 앱처럼 쓸 수 있습니다.</li>
-        </ol>
-      </div>
-    </section>
-
     <!-- PC Panel -->
     <section id="panel-pc" class="panel" role="tabpanel" aria-labelledby="tab-pc">
       <div class="card">
         <h2>PC (Chrome · Edge) 확장 프로그램</h2>
-        <p class="card-lead">Windows·macOS Chrome / Edge에서 YouTube 쇼츠와 Instagram 릴스 UI를 숨기고 URL 진입 시 홈/피드로 즉시 돌려보냅니다.</p>
-        <a class="download-btn" href="https://github.com/josh-min99/reelsban/releases/download/v1.0.0/ReelsBan-v1.0.0-pc-chrome.zip" download>
-          PC 확장 ZIP 다운로드 (20.7 KB)
+        <p class="card-lead">Windows·macOS Chrome / Edge에서 YouTube 쇼츠·Instagram 릴스 UI 숨김, URL 즉시 리다이렉트, 유튜브 일일 시청시간 제한까지 지원합니다.</p>
+        <a class="download-btn" href="https://github.com/josh-min99/reelsban/releases/download/v1.1.0/ReelsBan-v1.1.0-pc-chrome.zip" download>
+          PC 확장 ZIP 다운로드 (23.1 KB)
         </a>
+        <div class="feature-pills">
+          <span class="pill yt">YouTube 쇼츠 숨김·차단</span>
+          <span class="pill ig">Instagram 릴스 차단 (DM 유지)</span>
+          <span class="pill ok">유튜브 일일 시청시간 제한</span>
+        </div>
         <div class="meta-box">
-          파일: ReelsBan-v1.0.0-pc-chrome.zip (21,174 bytes)
-          <code>SHA-256: eb7a9f7b9e20697534143a82bdbeddae53e61f2ed4b69b048b4e6a0dc4c78654</code>
+          파일: ReelsBan-v1.1.0-pc-chrome.zip (23,695 bytes)
+          <code>SHA-256: 2852bdb13d760666ade5e0da7b2ab4b587fb3f4d19ecca4c4fd39fed86ca10bd</code>
         </div>
       </div>
 
       <div class="card">
         <h3>설치 방법</h3>
         <ol>
-          <li>다운로드한 <code>ReelsBan-v1.0.0-pc-chrome.zip</code>의 압축을 풉니다.</li>
+          <li>다운로드한 <code>ReelsBan-v1.1.0-pc-chrome.zip</code>의 압축을 풉니다.</li>
           <li>브라우저 주소창에 <code>chrome://extensions</code> (Edge는 <code>edge://extensions</code>)를 입력해 이동합니다.</li>
           <li>우측 상단의 <strong>개발자 모드</strong>를 켭니다.</li>
           <li><strong>압축해제된 확장 프로그램을 로드합니다</strong>를 눌러 압축을 푼 <code>reelsban-pc-extension</code> 폴더를 선택합니다.</li>
-          <li>원하면 확장 세부정보에서 <strong>시크릿 모드에서 허용</strong>까지 켜두세요.</li>
+          <li>팝업 아이콘을 눌러 <strong>YouTube 일일 시청시간 제한</strong>을 켜면 설정한 시간 도달 시 재생이 일시정지되고 차단 화면이 표시됩니다.</li>
         </ol>
+        <div class="callout safe">
+          원하면 확장 세부정보에서 <strong>시크릿 모드에서 허용</strong>까지 켜두세요.
+        </div>
       </div>
     </section>
 
     <div class="card">
       <h3>개인정보 및 안전 안내</h3>
       <ul>
-        <li>서버로 어떤 데이터도 전송하지 않으며, 모든 감지·통계는 내 기기 내부에서만 동작합니다.</li>
-        <li>Android 접근성 서비스는 YouTube·Instagram·지원 브라우저의 쇼츠/릴스 화면 진입 여부만 확인합니다.</li>
+        <li>서버로 어떤 데이터도 전송하지 않으며, 모든 감지·시청시간·통계는 내 기기 내부에서만 동작합니다.</li>
+        <li>Android 접근성 서비스는 YouTube·Instagram·지원 브라우저의 쇼츠/릴스 화면 진입 여부와 YouTube 시청시간만 확인합니다.</li>
         <li>전체 소스코드와 빌드 워크플로는 GitHub 저장소에 공개되어 있습니다.</li>
       </ul>
     </div>
 
     <footer>
-      릴스금지 (ReelsBan) v1.0.0 · <a href="https://github.com/josh-min99/reelsban" target="_blank" rel="noopener">GitHub 저장소</a> · <a href="https://github.com/josh-min99/reelsban/releases/tag/v1.0.0" target="_blank" rel="noopener">릴리스 노트</a>
+      릴스금지 (ReelsBan) v1.1.0 · <a href="https://github.com/josh-min99/reelsban" target="_blank" rel="noopener">GitHub 저장소</a> · <a href="https://github.com/josh-min99/reelsban/releases/tag/v1.1.0" target="_blank" rel="noopener">릴리스 노트</a>
     </footer>
   </div>
 
@@ -475,7 +437,6 @@
       const tabs = Array.from(document.querySelectorAll(".tab-btn"));
       const panels = {
         android: document.getElementById("panel-android"),
-        ios: document.getElementById("panel-ios"),
         pc: document.getElementById("panel-pc"),
       };
       const detectedNote = document.getElementById("detected-note");
@@ -502,8 +463,8 @@
       const ua = (navigator.userAgent || "").toLowerCase();
       let initial = "android";
       if (/iphone|ipad|ipod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) {
-        initial = "ios";
-        detectedNote.textContent = "iPhone(iOS) 기기로 인식되어 Safari 무료 차단 킷을 먼저 표시했습니다.";
+        initial = "android";
+        detectedNote.textContent = "현재 Android(폰·태블릿) 앱과 PC(Chrome·Edge) 확장만 공개되어 있습니다. iPhone 버전은 품질 개선 후 추후 공개 예정입니다.";
       } else if (/android/.test(ua)) {
         initial = "android";
         detectedNote.textContent = "Android 기기로 인식되어 APK 설치 안내를 먼저 표시했습니다.";

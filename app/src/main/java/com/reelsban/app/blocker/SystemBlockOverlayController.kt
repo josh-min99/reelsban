@@ -17,6 +17,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import com.reelsban.app.data.StatsLogic
 import com.reelsban.app.model.BlockedPlatform
 
 /**
@@ -33,11 +34,13 @@ class SystemBlockOverlayController(
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private var overlayView: View? = null
+    private var cardView: LinearLayout? = null
     private var badgeTextView: TextView? = null
     private var titleTextView: TextView? = null
     private var subtitleTextView: TextView? = null
     private var reasonTextView: TextView? = null
     private var countTextView: TextView? = null
+    private var primaryButtonView: TextView? = null
     private var currentOnEscapeClick: (() -> Unit)? = null
     private var currentOnOpenAppClick: (() -> Unit)? = null
 
@@ -58,6 +61,8 @@ class SystemBlockOverlayController(
             currentOnOpenAppClick = onOpenAppClick
 
             val root = overlayView ?: createOverlayView().also { overlayView = it }
+            applyResponsiveCardWidth()
+            primaryButtonView?.text = "돌아가기 / 일반 피드로"
             updateContent(
                 platform = platform,
                 reason = reason,
@@ -65,29 +70,82 @@ class SystemBlockOverlayController(
                 todayCount = todayCount,
             )
 
-            if (!isShowing) {
-                val params = WindowManager.LayoutParams(
-                    WindowManager.LayoutParams.MATCH_PARENT,
-                    WindowManager.LayoutParams.MATCH_PARENT,
-                    WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-                        WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
-                    PixelFormat.TRANSLUCENT,
-                ).apply {
-                    gravity = Gravity.CENTER
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                        layoutInDisplayCutoutMode =
-                            WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
-                    }
+            attachOverlayIfNeeded(root)
+        }
+    }
+
+    fun showDailyLimit(
+        limitMinutes: Int,
+        usedSeconds: Int,
+        isMultiWindow: Boolean,
+        onGoHomeClick: () -> Unit,
+        onOpenAppClick: () -> Unit,
+    ) {
+        runOnMain {
+            currentOnEscapeClick = onGoHomeClick
+            currentOnOpenAppClick = onOpenAppClick
+
+            val root = overlayView ?: createOverlayView().also { overlayView = it }
+            applyResponsiveCardWidth()
+            badgeTextView?.text = if (isMultiWindow) {
+                "팝업/분할창 · YouTube 시간 제한"
+            } else {
+                "YouTube 시청시간 제한 도달"
+            }
+            titleTextView?.text = "오늘 유튜브 시청시간(${limitMinutes}분)을 모두 사용했어요"
+            val usedText = StatsLogic.formatSavedDuration((usedSeconds / 60).coerceAtLeast(limitMinutes))
+            subtitleTextView?.text = "오늘 시청: $usedText / 제한: ${limitMinutes}분\n내일 자정에 자동으로 초기화됩니다."
+            countTextView?.apply {
+                text = "남은 시간 0분"
+                visibility = View.VISIBLE
+            }
+            reasonTextView?.visibility = View.GONE
+            primaryButtonView?.text = "홈 화면으로 나가기"
+
+            attachOverlayIfNeeded(root)
+        }
+    }
+
+    private fun applyResponsiveCardWidth() {
+        val maxCardWidth = (context.resources.displayMetrics.widthPixels - dp(48))
+            .coerceAtLeast(dp(260))
+            .coerceAtMost(dp(480))
+        cardView?.let { card ->
+            val lp = (card.layoutParams as? FrameLayout.LayoutParams)
+                ?: FrameLayout.LayoutParams(
+                    maxCardWidth,
+                    FrameLayout.LayoutParams.WRAP_CONTENT,
+                    Gravity.CENTER,
+                )
+            lp.width = maxCardWidth
+            lp.gravity = Gravity.CENTER
+            card.layoutParams = lp
+        }
+    }
+
+    private fun attachOverlayIfNeeded(root: View) {
+        if (!isShowing) {
+            val params = WindowManager.LayoutParams(
+                WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                    WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                PixelFormat.TRANSLUCENT,
+            ).apply {
+                gravity = Gravity.CENTER
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    layoutInDisplayCutoutMode =
+                        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
                 }
-                val added = runCatching {
-                    windowManager.addView(root, params)
-                    true
-                }.getOrDefault(false)
-                if (added) {
-                    isShowing = true
-                    root.requestFocus()
-                }
+            }
+            val added = runCatching {
+                windowManager.addView(root, params)
+                true
+            }.getOrDefault(false)
+            if (added) {
+                isShowing = true
+                root.requestFocus()
             }
         }
     }
@@ -186,7 +244,7 @@ class SystemBlockOverlayController(
                 setColor(Color.parseColor("#152033"))
                 setStroke(dp(1), Color.parseColor("#334155"))
             }
-        }
+        }.also { cardView = it }
 
         val badge = TextView(context).apply {
             setTextColor(Color.parseColor("#10B981"))
@@ -256,7 +314,7 @@ class SystemBlockOverlayController(
                 dismiss()
                 action?.invoke()
             }
-        }
+        }.also { primaryButtonView = it }
 
         val secondaryButton = TextView(context).apply {
             text = "릴스금지 앱 열기"

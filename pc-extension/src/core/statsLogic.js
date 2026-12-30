@@ -12,6 +12,8 @@ export const DEFAULT_SETTINGS = Object.freeze({
   hideFeedUi: true,
   showToastFeedback: true,
   minutesSavedPerBlock: 10,
+  youtubeDailyLimitEnabled: false,
+  youtubeDailyLimitMinutes: 60,
 });
 
 export const DEFAULT_STATS_STATE = Object.freeze({
@@ -19,6 +21,8 @@ export const DEFAULT_STATS_STATE = Object.freeze({
   totalInstagramCount: 0,
   dailyMap: Object.freeze({}),
   recentEvents: Object.freeze([]),
+  youtubeUsageDate: "",
+  youtubeUsedSeconds: 0,
 });
 
 export function toLocalDateIso(dateInput = new Date()) {
@@ -43,6 +47,11 @@ export function normalizeSettings(raw) {
     ? Math.min(60, Math.max(1, Math.round(minutesRaw)))
     : DEFAULT_SETTINGS.minutesSavedPerBlock;
 
+  const limitMinutesRaw = Number(source.youtubeDailyLimitMinutes);
+  const youtubeDailyLimitMinutes = Number.isFinite(limitMinutesRaw)
+    ? Math.min(480, Math.max(5, Math.round(limitMinutesRaw)))
+    : DEFAULT_SETTINGS.youtubeDailyLimitMinutes;
+
   return {
     isMasterEnabled:
       typeof source.isMasterEnabled === "boolean"
@@ -65,6 +74,11 @@ export function normalizeSettings(raw) {
         ? source.showToastFeedback
         : DEFAULT_SETTINGS.showToastFeedback,
     minutesSavedPerBlock,
+    youtubeDailyLimitEnabled:
+      typeof source.youtubeDailyLimitEnabled === "boolean"
+        ? source.youtubeDailyLimitEnabled
+        : DEFAULT_SETTINGS.youtubeDailyLimitEnabled,
+    youtubeDailyLimitMinutes,
   };
 }
 
@@ -100,12 +114,42 @@ export function normalizeStatsState(raw) {
         }))
     : [];
 
+  const youtubeUsageDate =
+    typeof source.youtubeUsageDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(source.youtubeUsageDate)
+      ? source.youtubeUsageDate
+      : "";
+  const youtubeUsedSeconds = Math.max(0, Math.floor(Number(source.youtubeUsedSeconds) || 0));
+
   return {
     totalYouTubeCount: Math.max(0, Math.floor(Number(source.totalYouTubeCount) || 0)),
     totalInstagramCount: Math.max(0, Math.floor(Number(source.totalInstagramCount) || 0)),
     dailyMap,
     recentEvents,
+    youtubeUsageDate,
+    youtubeUsedSeconds,
   };
+}
+
+export function addYouTubeUsageSeconds(statsState, deltaSeconds, todayIso = toLocalDateIso()) {
+  const current = normalizeStatsState(statsState);
+  const safeDelta = Math.max(0, Math.floor(Number(deltaSeconds) || 0));
+  const baseSeconds = current.youtubeUsageDate === todayIso ? current.youtubeUsedSeconds : 0;
+  return {
+    ...current,
+    youtubeUsageDate: todayIso,
+    youtubeUsedSeconds: baseSeconds + safeDelta,
+  };
+}
+
+export function isYouTubeLimitReached(statsState, settings, todayIso = toLocalDateIso()) {
+  const normalizedSettings = normalizeSettings(settings);
+  if (!normalizedSettings.isMasterEnabled || !normalizedSettings.youtubeDailyLimitEnabled) {
+    return false;
+  }
+  const normalizedStats = normalizeStatsState(statsState);
+  const usedSeconds =
+    normalizedStats.youtubeUsageDate === todayIso ? normalizedStats.youtubeUsedSeconds : 0;
+  return usedSeconds >= normalizedSettings.youtubeDailyLimitMinutes * 60;
 }
 
 export function trimDailyMap(dailyMap, maxDays = MAX_DAILY_DAYS) {
@@ -152,6 +196,8 @@ export function recordBlockEvent(statsState, platform, reason, nowMillis = Date.
         : current.totalInstagramCount,
     dailyMap: nextDailyMap,
     recentEvents: nextRecent,
+    youtubeUsageDate: current.youtubeUsageDate,
+    youtubeUsedSeconds: current.youtubeUsedSeconds,
   };
 
   return {
@@ -195,6 +241,8 @@ export function buildDashboardStats(statsState, settings, todayIso = toLocalDate
 
   const todayTotalCount = todayEntry.youtube + todayEntry.instagram;
   const totalCount = normalized.totalYouTubeCount + normalized.totalInstagramCount;
+  const todayYouTubeUsedSeconds =
+    normalized.youtubeUsageDate === todayIso ? normalized.youtubeUsedSeconds : 0;
 
   return {
     todayYouTubeCount: todayEntry.youtube,
@@ -206,6 +254,7 @@ export function buildDashboardStats(statsState, settings, todayIso = toLocalDate
     minutesSavedPerBlock: safeMinutes,
     todaySavedMinutes: todayTotalCount * safeMinutes,
     totalSavedMinutes: totalCount * safeMinutes,
+    todayYouTubeUsedSeconds,
     activeDaysStreak: computeStreak(todayIso, normalized.dailyMap),
     last7Days,
     recentEvents: normalized.recentEvents,

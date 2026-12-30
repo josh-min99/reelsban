@@ -86,6 +86,8 @@ data class BlockSettings(
     val blockYouTubeShorts: Boolean = true,
     val blockInstagramReels: Boolean = true,
     val blockBrowserShortsAndReels: Boolean = true,
+    val youtubeDailyLimitEnabled: Boolean = false,
+    val youtubeDailyLimitMinutes: Int = 60,
     val actionMode: BlockActionMode = BlockActionMode.INSTANT_BACK,
     val showToastFeedback: Boolean = true,
     val minutesSavedPerBlock: Int = 10,
@@ -98,6 +100,12 @@ data class BlockSettings(
         }
     }
 }
+
+data class YouTubeUsageState(
+    val dateIso: String = "",
+    val usedSeconds: Int = 0,
+    val resetNonce: Int = 0,
+)
 
 data class DailyBlockStat(
     val dateIso: String,

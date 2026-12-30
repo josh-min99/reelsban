@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "릴스금지 — 쇼츠·릴스 차단",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "YouTube 쇼츠와 Instagram 릴스 UI를 숨기고 URL 진입을 즉시 홈/피드로 리다이렉트합니다.",
   "permissions": [
     "storage",

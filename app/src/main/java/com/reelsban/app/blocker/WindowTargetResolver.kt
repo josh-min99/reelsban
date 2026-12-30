@@ -54,6 +54,8 @@ object WindowTargetResolver {
         "com.coloros.smartsidebar",
         "com.oplus.gesture",
         "com.vivo.smartmultiwindow",
+        "com.samsung.android.desktopmode.uiservice",
+        "com.sec.android.app.desktoplauncher",
     )
 
     fun isSubstantialAppWindow(

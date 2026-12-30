@@ -173,6 +173,10 @@ object ShortsDetector {
         "リポスト",
     )
 
+    private val youtubeAnyUrlRegex = Regex(
+        """(?:^|https?://)(?:www\.|m\.)?youtube\.com(?:/|\?|#|$)""",
+    )
+
     private val youtubeShortsUrlRegex = Regex(
         """(?:^|https?://)(?:www\.|m\.)?youtube\.com/shorts(?:/|\?|#|$)""",
     )
@@ -180,6 +184,16 @@ object ShortsDetector {
     private val instagramReelsUrlRegex = Regex(
         """(?:^|https?://)(?:www\.|m\.)?instagram\.com/(?:reels|reel)(?:/|\?|#|$)""",
     )
+
+    fun isYouTubeBrowserUrl(rawUrl: String?): Boolean {
+        val normalized = rawUrl
+            ?.trim()
+            ?.lowercase()
+            ?.replace("\\s+".toRegex(), "")
+            ?.takeIf { it.isNotEmpty() }
+            ?: return false
+        return youtubeAnyUrlRegex.containsMatchIn(normalized)
+    }
 
     fun detectBrowserUrl(
         rawUrl: String?,

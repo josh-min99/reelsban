@@ -257,6 +257,34 @@ class RobolectricDeviceMatrixTest {
         }
     }
 
+    @Test
+    @Config(sdk = [34], qualifiers = "w1280dp-h800dp-land-xhdpi")
+    fun galaxyTabS7TabletContextRoutesSamsungPowerGuide() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val application = context as Application
+        val originalManufacturer = Build.MANUFACTURER
+        val originalBrand = Build.BRAND
+        try {
+            ReflectionHelpers.setStaticField(Build::class.java, "MANUFACTURER", "samsung")
+            ReflectionHelpers.setStaticField(Build::class.java, "BRAND", "samsung")
+            assertEquals(1280, context.resources.configuration.screenWidthDp)
+            assertEquals(800, context.resources.configuration.screenHeightDp)
+
+            val guide = DeviceCompatibility.getOemPowerGuide(Build.MANUFACTURER, Build.BRAND)
+            assertEquals(OemFamily.SAMSUNG, guide.family)
+            assertTrue(guide.preferAppDetailsIntent)
+
+            AccessibilityUtils.openBatteryOptimizationSettings(context)
+            assertEquals(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                shadowOf(application).nextStartedActivity?.action,
+            )
+        } finally {
+            ReflectionHelpers.setStaticField(Build::class.java, "MANUFACTURER", originalManufacturer)
+            ReflectionHelpers.setStaticField(Build::class.java, "BRAND", originalBrand)
+        }
+    }
+
     @Suppress("DEPRECATION")
     private fun obtainNode(
         viewId: String? = null,

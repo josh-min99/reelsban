@@ -2,7 +2,9 @@ import { TabBlockCooldown } from "./core/cooldown.js";
 import {
   DEFAULT_SETTINGS,
   DEFAULT_STATS_STATE,
+  addYouTubeUsageSeconds,
   buildDashboardStats,
+  isYouTubeLimitReached,
   normalizeSettings,
   normalizeStatsState,
   recordBlockEvent,
@@ -20,6 +22,8 @@ export function createBackgroundController(chromeApi, nowFn = () => Date.now()) 
     redirectCooldownMillis: 700,
     statDedupeWindowMillis: 2500,
   });
+  let lastYouTubeHeartbeatAt = -1;
+  const YOUTUBE_HEARTBEAT_DEDUPE_MS = 4000;
 
   async function readState() {
     const raw = await chromeApi.storage.local.get([
@@ -153,8 +157,56 @@ export function createBackgroundController(chromeApi, nowFn = () => Date.now()) 
       const emptyStats = normalizeStatsState(DEFAULT_STATS_STATE);
       await chromeApi.storage.local.set({ [STORAGE_KEYS.STATS]: emptyStats });
       cooldown.reset();
+      lastYouTubeHeartbeatAt = -1;
       await updateBadge(0, settings.isMasterEnabled);
-      const stats = buildDashboardStats(emptyStats, settings);
+      const stats = buildDashboardStats(emptyStats, settings, toLocalDateIso(nowFn()));
+      return { ok: true, settings, stats };
+    }
+
+    if (type === "YOUTUBE_WATCH_HEARTBEAT") {
+      const { settings, statsState } = await readState();
+      const now = nowFn();
+      const today = toLocalDateIso(now);
+      const rawDelta = Math.floor(Number(message?.deltaSeconds) || 0);
+      const clampedDelta = Math.min(15, Math.max(1, rawDelta));
+      const isCrossTabDup =
+        lastYouTubeHeartbeatAt >= 0 && now - lastYouTubeHeartbeatAt < YOUTUBE_HEARTBEAT_DEDUPE_MS;
+
+      let nextStatsState = statsState;
+      let recorded = false;
+      if (!isCrossTabDup && rawDelta > 0) {
+        nextStatsState = addYouTubeUsageSeconds(statsState, clampedDelta, today);
+        await chromeApi.storage.local.set({ [STORAGE_KEYS.STATS]: nextStatsState });
+        lastYouTubeHeartbeatAt = now;
+        recorded = true;
+      }
+
+      const usedSeconds =
+        nextStatsState.youtubeUsageDate === today ? nextStatsState.youtubeUsedSeconds : 0;
+      const limitEnabled = settings.isMasterEnabled && settings.youtubeDailyLimitEnabled;
+      const isLimitReached = isYouTubeLimitReached(nextStatsState, settings, today);
+      return {
+        ok: true,
+        recorded,
+        usedSeconds,
+        limitEnabled,
+        limitMinutes: settings.youtubeDailyLimitMinutes,
+        isLimitReached,
+      };
+    }
+
+    if (type === "RESET_YOUTUBE_USAGE") {
+      const { settings, statsState } = await readState();
+      const now = nowFn();
+      const today = toLocalDateIso(now);
+      const nextStatsState = {
+        ...statsState,
+        youtubeUsageDate: today,
+        youtubeUsedSeconds: 0,
+      };
+      await chromeApi.storage.local.set({ [STORAGE_KEYS.STATS]: nextStatsState });
+      lastYouTubeHeartbeatAt = -1;
+      const stats = buildDashboardStats(nextStatsState, settings, today);
       return { ok: true, settings, stats };
     }
 

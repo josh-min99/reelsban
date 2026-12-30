@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -30,6 +31,7 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.RadioButtonChecked
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -39,6 +41,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -93,6 +96,9 @@ fun DashboardScreen(
     onToggleYouTube: (Boolean) -> Unit,
     onToggleInstagram: (Boolean) -> Unit,
     onToggleBrowserBypass: (Boolean) -> Unit,
+    onToggleYouTubeDailyLimit: (Boolean) -> Unit = {},
+    onSelectYouTubeDailyLimitMinutes: (Int) -> Unit = {},
+    onResetTodayYouTubeUsage: () -> Unit = {},
     onSelectActionMode: (BlockActionMode) -> Unit,
     onToggleToastFeedback: (Boolean) -> Unit,
     onSelectMinutesSaved: (Int) -> Unit,
@@ -164,10 +170,16 @@ fun DashboardScreen(
             )
         },
     ) { innerPadding ->
-        LazyColumn(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .padding(innerPadding),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+        LazyColumn(
+            modifier = Modifier
+                .widthIn(max = 640.dp)
+                .fillMaxSize()
                 .testTag("dashboard_list"),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -199,6 +211,17 @@ fun DashboardScreen(
             }
 
             item {
+                YouTubeTimeLimitCard(
+                    enabled = uiState.settings.youtubeDailyLimitEnabled,
+                    limitMinutes = uiState.settings.youtubeDailyLimitMinutes,
+                    usedSeconds = uiState.todayYouTubeUsedSeconds,
+                    onToggleEnabled = onToggleYouTubeDailyLimit,
+                    onSelectMinutes = onSelectYouTubeDailyLimitMinutes,
+                    onResetUsage = onResetTodayYouTubeUsage,
+                )
+            }
+
+            item {
                 WeeklyChartCard(
                     last7Days = uiState.stats.last7Days,
                 )
@@ -225,6 +248,7 @@ fun DashboardScreen(
             item {
                 Spacer(modifier = Modifier.height(16.dp))
             }
+        }
         }
     }
 
@@ -852,6 +876,166 @@ private fun PlatformToggleRow(
                 checkedThumbColor = Color.White,
             ),
         )
+    }
+}
+
+@Composable
+private fun YouTubeTimeLimitCard(
+    enabled: Boolean,
+    limitMinutes: Int,
+    usedSeconds: Int,
+    onToggleEnabled: (Boolean) -> Unit,
+    onSelectMinutes: (Int) -> Unit,
+    onResetUsage: () -> Unit,
+) {
+    val safeLimit = limitMinutes.coerceIn(5, 480)
+    val usedMinutes = usedSeconds / 60
+    val ratio = (usedSeconds.toFloat() / (safeLimit * 60f)).coerceIn(0f, 1f)
+    val progressColor = when {
+        ratio >= 1f -> YouTubeRose
+        ratio >= 0.8f -> WarningAmber
+        else -> EmeraldPrimary
+    }
+    val presets = listOf(15, 30, 60, 90, 120)
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(progressColor.copy(alpha = 0.14f)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Timer,
+                            contentDescription = null,
+                            tint = progressColor,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
+                    Column {
+                        Text(
+                            text = "YouTube 일일 시청시간 제한",
+                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                        )
+                        Text(
+                            text = "오늘 ${usedMinutes}분 / ${safeLimit}분 사용 (자정 초기화)",
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            ),
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Switch(
+                    modifier = Modifier.testTag("switch_youtube_limit"),
+                    checked = enabled,
+                    onCheckedChange = onToggleEnabled,
+                    colors = SwitchDefaults.colors(
+                        checkedTrackColor = YouTubeRose,
+                        checkedThumbColor = Color.White,
+                    ),
+                )
+            }
+
+            LinearProgressIndicator(
+                progress = { ratio },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(8.dp)
+                    .clip(RoundedCornerShape(999.dp)),
+                color = progressColor,
+                trackColor = MaterialTheme.colorScheme.outlineVariant,
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                presets.forEach { preset ->
+                    val selected = safeLimit == preset
+                    Surface(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable { onSelectMinutes(preset) },
+                        shape = RoundedCornerShape(10.dp),
+                        color = if (selected) {
+                            EmeraldPrimary.copy(alpha = 0.2f)
+                        } else {
+                            MaterialTheme.colorScheme.background
+                        },
+                        border = BorderStroke(
+                            1.dp,
+                            if (selected) EmeraldPrimary.copy(alpha = 0.65f) else MaterialTheme.colorScheme.outlineVariant,
+                        ),
+                    ) {
+                        Box(
+                            modifier = Modifier.padding(vertical = 8.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = "${preset}분",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (selected) EmeraldPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = { onSelectMinutes((safeLimit - 5).coerceAtLeast(5)) },
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        shape = RoundedCornerShape(10.dp),
+                    ) {
+                        Text("-5분", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                    OutlinedButton(
+                        onClick = { onSelectMinutes((safeLimit + 5).coerceAtMost(480)) },
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        shape = RoundedCornerShape(10.dp),
+                    ) {
+                        Text("+5분", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+                if (usedSeconds > 0) {
+                    TextButton(
+                        onClick = onResetUsage,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                    ) {
+                        Text("오늘 시청시간 초기화", fontSize = 12.sp)
+                    }
+                }
+            }
+        }
     }
 }
 

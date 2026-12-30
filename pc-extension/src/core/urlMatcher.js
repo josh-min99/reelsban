@@ -73,6 +73,17 @@ export function parseTargetUrl(rawUrl) {
   return null;
 }
 
+export function isYouTubeUrl(rawUrl) {
+  if (typeof rawUrl !== "string") return false;
+  try {
+    const parsed = new URL(rawUrl.trim());
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return false;
+    return YOUTUBE_HOSTS.has(parsed.hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
 export function isInstagramDmUrl(rawUrl) {
   if (typeof rawUrl !== "string") return false;
   try {

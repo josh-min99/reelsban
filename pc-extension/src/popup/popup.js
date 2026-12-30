@@ -20,6 +20,11 @@ const el = {
   toggleIg: document.getElementById("toggleIg"),
   toggleHideUi: document.getElementById("toggleHideUi"),
   toggleToast: document.getElementById("toggleToast"),
+  toggleYtLimit: document.getElementById("toggleYtLimit"),
+  ytLimitMeta: document.getElementById("ytLimitMeta"),
+  ytLimitBar: document.getElementById("ytLimitBar"),
+  ytLimitChips: document.getElementById("ytLimitChips"),
+  btnResetYtUsage: document.getElementById("btnResetYtUsage"),
   minutesChips: document.getElementById("minutesChips"),
   weeklyChart: document.getElementById("weeklyChart"),
   recentList: document.getElementById("recentList"),
@@ -161,6 +166,20 @@ function renderState({ settings, stats }) {
     chip.classList.toggle("selected", minutes === settings.minutesSavedPerBlock);
   });
 
+  const limitMinutes = Number(settings.youtubeDailyLimitMinutes) || 60;
+  const usedSeconds = Number(stats.todayYouTubeUsedSeconds) || 0;
+  const usedMinutes = Math.floor(usedSeconds / 60);
+  const ratio = Math.min(100, Math.round((usedSeconds / (limitMinutes * 60)) * 100));
+  el.toggleYtLimit.checked = Boolean(settings.youtubeDailyLimitEnabled);
+  el.ytLimitMeta.textContent = `오늘 ${usedMinutes}분 / ${limitMinutes}분 사용 (자정 초기화)`;
+  el.ytLimitBar.style.width = `${ratio}%`;
+  el.ytLimitBar.classList.toggle("warn", ratio >= 80 && ratio < 100);
+  el.ytLimitBar.classList.toggle("full", ratio >= 100);
+  el.ytLimitChips.querySelectorAll(".chip").forEach((chip) => {
+    const preset = Number(chip.dataset.limit);
+    chip.classList.toggle("selected", preset === limitMinutes);
+  });
+
   renderChart(stats.last7Days || []);
   renderRecent(stats.recentEvents || []);
 }
@@ -213,6 +232,21 @@ async function init() {
     chip.addEventListener("click", () => {
       void patchSettings({ minutesSavedPerBlock: Number(chip.dataset.minutes) });
     });
+  });
+
+  el.toggleYtLimit.addEventListener("change", (e) => {
+    void patchSettings({ youtubeDailyLimitEnabled: e.target.checked });
+  });
+
+  el.ytLimitChips.querySelectorAll(".chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      void patchSettings({ youtubeDailyLimitMinutes: Number(chip.dataset.limit) });
+    });
+  });
+
+  el.btnResetYtUsage.addEventListener("click", async () => {
+    const res = await sendMessage({ type: "RESET_YOUTUBE_USAGE" });
+    if (res?.ok) renderState(res);
   });
 
   el.btnResetStats.addEventListener("click", () => {

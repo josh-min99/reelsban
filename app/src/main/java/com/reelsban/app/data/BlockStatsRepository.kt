@@ -13,6 +13,7 @@ import com.reelsban.app.model.BlockEventRecord
 import com.reelsban.app.model.BlockSettings
 import com.reelsban.app.model.BlockedPlatform
 import com.reelsban.app.model.DashboardStats
+import com.reelsban.app.model.YouTubeUsageState
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -33,6 +34,11 @@ class BlockStatsRepository(
         val BLOCK_YOUTUBE_SHORTS = booleanPreferencesKey("block_youtube_shorts")
         val BLOCK_INSTAGRAM_REELS = booleanPreferencesKey("block_instagram_reels")
         val BLOCK_BROWSER_SHORTS_REELS = booleanPreferencesKey("block_browser_shorts_reels")
+        val YOUTUBE_DAILY_LIMIT_ENABLED = booleanPreferencesKey("youtube_daily_limit_enabled")
+        val YOUTUBE_DAILY_LIMIT_MINUTES = intPreferencesKey("youtube_daily_limit_minutes")
+        val YOUTUBE_USAGE_DATE = stringPreferencesKey("youtube_usage_date")
+        val YOUTUBE_USED_SECONDS = intPreferencesKey("youtube_used_seconds")
+        val YOUTUBE_USAGE_RESET_NONCE = intPreferencesKey("youtube_usage_reset_nonce")
         val ACTION_MODE = stringPreferencesKey("action_mode")
         val SHOW_TOAST_FEEDBACK = booleanPreferencesKey("show_toast_feedback")
         val MINUTES_SAVED_PER_BLOCK = intPreferencesKey("minutes_saved_per_block")
@@ -48,6 +54,8 @@ class BlockStatsRepository(
             blockYouTubeShorts = prefs[Keys.BLOCK_YOUTUBE_SHORTS] ?: true,
             blockInstagramReels = prefs[Keys.BLOCK_INSTAGRAM_REELS] ?: true,
             blockBrowserShortsAndReels = prefs[Keys.BLOCK_BROWSER_SHORTS_REELS] ?: true,
+            youtubeDailyLimitEnabled = prefs[Keys.YOUTUBE_DAILY_LIMIT_ENABLED] ?: false,
+            youtubeDailyLimitMinutes = (prefs[Keys.YOUTUBE_DAILY_LIMIT_MINUTES] ?: 60).coerceIn(5, 480),
             actionMode = BlockActionMode.fromName(prefs[Keys.ACTION_MODE]),
             showToastFeedback = prefs[Keys.SHOW_TOAST_FEEDBACK] ?: true,
             minutesSavedPerBlock = (prefs[Keys.MINUTES_SAVED_PER_BLOCK] ?: 10).coerceIn(1, 60),
@@ -73,6 +81,24 @@ class BlockStatsRepository(
 
     val statsFlow: Flow<DashboardStats> = observeStats(flowOf(LocalDate.now()))
 
+    fun observeYouTubeUsage(todayFlow: Flow<LocalDate>): Flow<YouTubeUsageState> = combine(
+        context.reelsBanDataStore.data,
+        todayFlow,
+    ) { prefs, today ->
+        val todayIso = today.toString()
+        val storedDate = prefs[Keys.YOUTUBE_USAGE_DATE].orEmpty()
+        val usedSeconds = if (storedDate == todayIso) {
+            (prefs[Keys.YOUTUBE_USED_SECONDS] ?: 0).coerceAtLeast(0)
+        } else {
+            0
+        }
+        YouTubeUsageState(
+            dateIso = todayIso,
+            usedSeconds = usedSeconds,
+            resetNonce = prefs[Keys.YOUTUBE_USAGE_RESET_NONCE] ?: 0,
+        )
+    }
+
     suspend fun setMasterEnabled(enabled: Boolean) {
         context.reelsBanDataStore.edit { it[Keys.IS_MASTER_ENABLED] = enabled }
     }
@@ -87,6 +113,31 @@ class BlockStatsRepository(
 
     suspend fun setBlockBrowserShortsAndReels(enabled: Boolean) {
         context.reelsBanDataStore.edit { it[Keys.BLOCK_BROWSER_SHORTS_REELS] = enabled }
+    }
+
+    suspend fun setYouTubeDailyLimitEnabled(enabled: Boolean) {
+        context.reelsBanDataStore.edit { it[Keys.YOUTUBE_DAILY_LIMIT_ENABLED] = enabled }
+    }
+
+    suspend fun setYouTubeDailyLimitMinutes(minutes: Int) {
+        context.reelsBanDataStore.edit {
+            it[Keys.YOUTUBE_DAILY_LIMIT_MINUTES] = minutes.coerceIn(5, 480)
+        }
+    }
+
+    suspend fun saveTodayYouTubeUsageSeconds(dateIso: String, usedSeconds: Int) {
+        context.reelsBanDataStore.edit { prefs ->
+            prefs[Keys.YOUTUBE_USAGE_DATE] = dateIso
+            prefs[Keys.YOUTUBE_USED_SECONDS] = usedSeconds.coerceAtLeast(0)
+        }
+    }
+
+    suspend fun resetTodayYouTubeUsage(todayIso: String = LocalDate.now().toString()) {
+        context.reelsBanDataStore.edit { prefs ->
+            prefs[Keys.YOUTUBE_USAGE_DATE] = todayIso
+            prefs[Keys.YOUTUBE_USED_SECONDS] = 0
+            prefs[Keys.YOUTUBE_USAGE_RESET_NONCE] = (prefs[Keys.YOUTUBE_USAGE_RESET_NONCE] ?: 0) + 1
+        }
     }
 
     suspend fun setActionMode(mode: BlockActionMode) {
@@ -109,6 +160,9 @@ class BlockStatsRepository(
             prefs.remove(Keys.TOTAL_INSTAGRAM_COUNT)
             prefs.remove(Keys.DAILY_STATS_ENCODED)
             prefs.remove(Keys.RECENT_EVENTS_ENCODED)
+            prefs.remove(Keys.YOUTUBE_USAGE_DATE)
+            prefs.remove(Keys.YOUTUBE_USED_SECONDS)
+            prefs[Keys.YOUTUBE_USAGE_RESET_NONCE] = (prefs[Keys.YOUTUBE_USAGE_RESET_NONCE] ?: 0) + 1
         }
     }
 

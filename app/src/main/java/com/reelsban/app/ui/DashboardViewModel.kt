@@ -22,6 +22,7 @@ import kotlinx.coroutines.launch
 data class DashboardUiState(
     val settings: BlockSettings = BlockSettings(),
     val stats: DashboardStats = DashboardStats(),
+    val todayYouTubeUsedSeconds: Int = 0,
     val serviceStatus: AccessibilityServiceStatus = AccessibilityServiceStatus.DISABLED,
     val isBatteryOptimizationIgnored: Boolean = false,
 ) {
@@ -39,9 +40,10 @@ class DashboardViewModel(
     val uiState: StateFlow<DashboardUiState> = combine(
         repository.settingsFlow,
         repository.observeStats(currentDateFlow),
+        repository.observeYouTubeUsage(currentDateFlow),
         ShortsBlockerAccessibilityService.isConnectedFlow,
         systemStatusFlow,
-    ) { settings, stats, serviceConnected, systemStatus ->
+    ) { settings, stats, youtubeUsage, serviceConnected, systemStatus ->
         val resolvedStatus = if (serviceConnected) {
             AccessibilityServiceStatus.RUNNING
         } else {
@@ -50,6 +52,7 @@ class DashboardViewModel(
         DashboardUiState(
             settings = settings,
             stats = stats,
+            todayYouTubeUsedSeconds = youtubeUsage.usedSeconds,
             serviceStatus = resolvedStatus,
             isBatteryOptimizationIgnored = systemStatus.isBatteryOptimizationIgnored,
         )
@@ -81,6 +84,18 @@ class DashboardViewModel(
 
     fun toggleBrowserBypass(enabled: Boolean) {
         viewModelScope.launch { repository.setBlockBrowserShortsAndReels(enabled) }
+    }
+
+    fun toggleYouTubeDailyLimit(enabled: Boolean) {
+        viewModelScope.launch { repository.setYouTubeDailyLimitEnabled(enabled) }
+    }
+
+    fun selectYouTubeDailyLimitMinutes(minutes: Int) {
+        viewModelScope.launch { repository.setYouTubeDailyLimitMinutes(minutes) }
+    }
+
+    fun resetTodayYouTubeUsage() {
+        viewModelScope.launch { repository.resetTodayYouTubeUsage(currentDateFlow.value.toString()) }
     }
 
     fun selectActionMode(mode: BlockActionMode) {

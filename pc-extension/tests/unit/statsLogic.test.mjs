@@ -5,9 +5,11 @@ import {
   DEFAULT_STATS_STATE,
   MAX_DAILY_DAYS,
   MAX_RECENT_EVENTS,
+  addYouTubeUsageSeconds,
   buildDashboardStats,
   computeStreak,
   formatSavedDuration,
+  isYouTubeLimitReached,
   recordBlockEvent,
   shiftDateIso,
 } from "../../src/core/statsLogic.js";
@@ -102,4 +104,26 @@ test("handles midnight rollover cleanly", () => {
   assert.equal(stats.todayInstagramCount, 1);
   assert.equal(stats.totalCount, 2);
   assert.equal(stats.activeDaysStreak, 2);
+});
+
+test("tracks YouTube watch time, rolls over at midnight, and detects limit reached", () => {
+  let state = DEFAULT_STATS_STATE;
+  state = addYouTubeUsageSeconds(state, 300, "2026-12-30");
+  state = addYouTubeUsageSeconds(state, 600, "2026-12-30");
+  assert.equal(state.youtubeUsedSeconds, 900);
+
+  const settingsOn15Min = {
+    ...DEFAULT_SETTINGS,
+    youtubeDailyLimitEnabled: true,
+    youtubeDailyLimitMinutes: 15,
+  };
+  assert.equal(isYouTubeLimitReached(state, settingsOn15Min, "2026-12-30"), true);
+  assert.equal(isYouTubeLimitReached(state, { ...settingsOn15Min, youtubeDailyLimitEnabled: false }, "2026-12-30"), false);
+
+  // Midnight rollover resets usedSeconds
+  assert.equal(isYouTubeLimitReached(state, settingsOn15Min, "2026-12-31"), false);
+  const rolled = addYouTubeUsageSeconds(state, 10, "2026-12-31");
+  assert.equal(rolled.youtubeUsedSeconds, 10);
+  const statsNext = buildDashboardStats(rolled, settingsOn15Min, "2026-12-31");
+  assert.equal(statsNext.todayYouTubeUsedSeconds, 10);
 });

@@ -135,6 +135,35 @@
       </section>
 
       <section class="card">
+        <div class="toggle-row">
+          <div>
+            <div class="row-title">YouTube 일일 시청시간 제한</div>
+            <div id="ytLimitMeta" class="row-sub">오늘 0분 / 60분 사용</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleYtLimit" />
+            <span class="slider yt"></span>
+          </label>
+        </div>
+
+        <div class="limit-track">
+          <div id="ytLimitBar" class="limit-fill" style="width: 0%"></div>
+        </div>
+
+        <div id="ytLimitChips" class="chip-row limit-chips">
+          <button type="button" class="chip" data-limit="15">15분</button>
+          <button type="button" class="chip" data-limit="30">30분</button>
+          <button type="button" class="chip" data-limit="60">60분</button>
+          <button type="button" class="chip" data-limit="90">90분</button>
+          <button type="button" class="chip" data-limit="120">120분</button>
+        </div>
+
+        <div class="limit-actions">
+          <button id="btnResetYtUsage" type="button" class="small-btn">시청시간 초기화</button>
+        </div>
+      </section>
+
+      <section class="card">
         <div class="card-header">
           <h2 class="card-title">최근 7일 차단 추이</h2>
           <div class="legend">

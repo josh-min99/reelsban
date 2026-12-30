@@ -223,3 +223,51 @@ test("background controller end-to-end redirect, dedupe, settings toggle, and re
   assert.equal(resetRes.settings.blockInstagramReels, false);
   assert.equal(mockChrome.badge.text, "");
 });
+
+test("background controller YouTube watch heartbeat dedupes cross-tab and enforces/resets daily limit", async () => {
+  let now = new Date(2026, 11, 31, 9, 0, 0).getTime();
+  const mockChrome = createMockChrome();
+  const controller = createBackgroundController(mockChrome, () => now);
+  await controller.initStorageDefaults();
+
+  await controller.handleMessage({
+    type: "UPDATE_SETTINGS",
+    patch: { youtubeDailyLimitEnabled: true, youtubeDailyLimitMinutes: 5 },
+  });
+
+  // First heartbeat adds 5s (clamped if excessive)
+  const h1 = await controller.handleMessage({ type: "YOUTUBE_WATCH_HEARTBEAT", deltaSeconds: 5 });
+  assert.equal(h1.recorded, true);
+  assert.equal(h1.usedSeconds, 5);
+  assert.equal(h1.isLimitReached, false);
+
+  // Second tab heartbeat within 4000ms must be deduped
+  now += 1500;
+  const hDup = await controller.handleMessage({ type: "YOUTUBE_WATCH_HEARTBEAT", deltaSeconds: 5 });
+  assert.equal(hDup.recorded, false);
+  assert.equal(hDup.usedSeconds, 5);
+
+  // Excessive delta clamps to 15s
+  now += 5000;
+  const hClamp = await controller.handleMessage({ type: "YOUTUBE_WATCH_HEARTBEAT", deltaSeconds: 999 });
+  assert.equal(hClamp.recorded, true);
+  assert.equal(hClamp.usedSeconds, 20);
+
+  // Accumulate up to 300s (5 minutes)
+  for (let i = 0; i < 19; i += 1) {
+    now += 5000;
+    await controller.handleMessage({ type: "YOUTUBE_WATCH_HEARTBEAT", deltaSeconds: 15 });
+  }
+  now += 5000;
+  const hFull = await controller.handleMessage({ type: "YOUTUBE_WATCH_HEARTBEAT", deltaSeconds: 0 });
+  assert.equal(hFull.usedSeconds, 305);
+  assert.equal(hFull.limitEnabled, true);
+  assert.equal(hFull.isLimitReached, true);
+
+  // Reset YouTube usage clears today's counter
+  const reset = await controller.handleMessage({ type: "RESET_YOUTUBE_USAGE" });
+  assert.equal(reset.stats.todayYouTubeUsedSeconds, 0);
+  now += 5000;
+  const afterReset = await controller.handleMessage({ type: "YOUTUBE_WATCH_HEARTBEAT", deltaSeconds: 0 });
+  assert.equal(afterReset.isLimitReached, false);
+});
